@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chile 3D · Atlas y maquetas · GeoIAN</title>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+/* VOICE: atlas de museo; técnico pero cálido
+   IDEA: carta topográfica IGM + vitrina de maquetas talladas + archivo fotográfico
+   PICTURE: Chile 3D sobre DEM real; al elegir un hito, su maqueta con ortoimagen y corte geológico
+   COLOUR/TYPE: tinta #13242e, papel #fbfbf2, contorno #a8551b, cian GeoIAN #19b5c9, magenta #d6127e; Overpass
+   LAYOUT: mapa a sangre con panel-leyenda y ficha; la maqueta ocupa toda la pantalla con barras-píldora */
+:root{--bg:#fbfbf2;--ink:#13242e;--mut:#5b6a72;--line:#d9d6c7;--cum:#a8551b;--nat:#2e8b57;--ant:#d6127e;--acc:#19b5c9;--pill:rgba(255,255,255,.84)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1c24;--ink:#e8efe9;--mut:#9fb0b8;--line:#24404d}}
+:root[data-theme=light]{--bg:#fbfbf2;--ink:#13242e;--mut:#5b6a72;--line:#d9d6c7}
+:root[data-theme=dark]{--bg:#0d1c24;--ink:#e8efe9;--mut:#9fb0b8;--line:#24404d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;font:15px/1.5 Overpass,system-ui,sans-serif;color:var(--ink);background:#0d1c24}
+button{font-family:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{font:600 13px Overpass,sans-serif;padding:8px 12px;min-height:40px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+/* ---------- MAPA ---------- */
+#mapv,#map{position:absolute;inset:0}
+#panel{position:absolute;top:12px;left:12px;bottom:12px;width:350px;background:var(--bg);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.35);z-index:2}
+header{padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:24px;font-weight:800;line-height:1.05}h1 span{color:var(--acc)}
+.sub{margin:4px 0 0;color:var(--mut);font-size:13px}
+.ctrl{padding:10px 16px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+input[type=search]{width:100%;font:16px Overpass,sans-serif;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:600 13px Overpass,sans-serif;padding:7px 11px;min-height:36px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:6px}
+.chip[aria-pressed=false]{opacity:.45}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.row input[type=range]{flex:1}
+#list{list-style:none;margin:0;padding:4px 0;overflow-y:auto;flex:1}
+#list li{padding:9px 16px;cursor:pointer;display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+#list li:hover,#list li.on{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+#list b{display:block;font-weight:600;line-height:1.2}#list small{color:var(--mut);font-size:12px}
+#list .h{font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap;color:var(--mut)}
+#list .reg{display:block;padding:8px 16px 2px;font:800 12px Overpass,sans-serif;color:var(--mut);cursor:default}
+footer{padding:8px 16px;font-size:11px;color:var(--mut);border-top:1px solid var(--line)}
+#card{position:absolute;right:12px;top:12px;width:380px;max-height:calc(100% - 24px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;z-index:3;box-shadow:0 8px 30px rgba(0,0,0,.35);display:none}
+#card .in{padding:16px}
+#card h2{margin:0 0 2px;font-size:22px;line-height:1.1}
+#card h3{margin:16px 0 6px;font-size:15px}
+#card .meta{color:var(--mut);font-size:13px}
+#card .alt{font-size:30px;font-weight:800;color:var(--cum);font-variant-numeric:tabular-nums;margin-top:6px}
+#card p{margin:8px 0}
+#card .src{font-size:12px;color:var(--mut)}
+#card .x{position:sticky;top:0;float:right;background:var(--bg);border:0;font-size:22px;color:var(--ink);cursor:pointer;width:44px;height:44px;border-radius:0 10px 0 10px;z-index:1}
+#card .hero{margin:0;background:#0d1c24;aspect-ratio:16/10;overflow:hidden;cursor:zoom-in}
+#card .hero img{width:100%;height:100%;object-fit:cover;display:block}
+#card .hero figcaption{font-size:11px;color:var(--mut);padding:4px 16px 0;background:var(--bg)}
+#card .go3d{width:100%;margin-top:10px;background:var(--acc);border-color:var(--acc);color:#fff;font-size:15px;min-height:46px}
+.wk{font-size:14px}
+.wk a,.src a{color:inherit}
+.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.gal button{position:relative;padding:0;border:0;background:#ddd;aspect-ratio:1;cursor:zoom-in;overflow:hidden;border-radius:6px}
+.gal img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.9)}
+.gal span{position:absolute;left:4px;bottom:4px;background:rgba(19,36,46,.85);color:#fff;font:700 11px Overpass;padding:1px 6px;border-radius:4px}
+.gal .old span{background:#a8551b}
+.ghint{font-size:12px;color:var(--mut)}
+.mk{width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.6);cursor:pointer}
+.mk.cum{width:0;height:0;border-radius:0;border:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:16px solid var(--cum);filter:drop-shadow(0 0 1px #fff) drop-shadow(0 1px 3px rgba(0,0,0,.7));box-shadow:none}
+#toggle{display:none}
+/* ---------- MAQUETA ---------- */
+#dio{position:absolute;inset:0;display:none;color:#13242e;background:linear-gradient(#e6e2da,#f4f0e8);transition:background 1.2s;z-index:5}
+#dio.night{color:#e6eef5;--pill:rgba(16,28,44,.84)}
+#dio canvas{display:block}
+#dtitle{position:absolute;top:14px;left:16px;pointer-events:none}
+#dtitle h1{font-size:clamp(24px,4vw,36px)}
+#dtitle p{margin:2px 0 0;font-size:13px;opacity:.75}
+#dtop{position:absolute;top:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:min(600px,62vw)}
+#dtop button,#dtop select,#dtop label,#dtop input{font:600 13px Overpass,sans-serif;height:40px;padding:0 12px;border-radius:999px;border:0;background:var(--pill);color:inherit;display:flex;align-items:center;gap:6px;cursor:pointer;backdrop-filter:blur(8px)}
+#dtop input[type=range]{padding:0;width:80px;background:none;height:auto}
+.bar{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:5px;border-radius:999px;background:var(--pill);backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(0,0,0,.18);max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none}
+#times{bottom:66px}#tools{bottom:12px}
+.bar button{font:600 13px Overpass,sans-serif;min-height:40px;padding:0 13px;border:0;border-radius:999px;background:transparent;color:inherit;cursor:pointer;white-space:nowrap;flex:none}
+.bar button[aria-pressed=true]{background:var(--acc);color:#fff}
+#compass{position:absolute;right:16px;bottom:124px;width:44px;height:44px;border-radius:50%;background:var(--pill);display:grid;place-items:center;font:800 12px Overpass;pointer-events:none}
+#compass i{position:absolute;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:14px solid #d6127e;top:4px}
+#compass b{margin-top:14px}
+#dload{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+#dload div{background:var(--pill);padding:14px 20px;border-radius:12px;font-weight:600;max-width:340px;text-align:center}
+/* ---------- VISOR ---------- */
+#lb{position:fixed;inset:0;background:rgba(5,10,16,.94);z-index:20;display:none;grid-template-rows:1fr auto;color:#e8efe9}
+#lb img{width:100%;height:100%;object-fit:contain;min-height:0}
+#lb .cap{padding:10px 16px 16px;font-size:13px;max-width:900px;margin:0 auto;width:100%}
+#lb .cap b{font-size:15px}#lb a{color:#7fd8e4}
+#lb .nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:64px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:26px;cursor:pointer}
+#lbp{left:8px}#lbn{right:8px}
+#lbx{position:absolute;top:8px;right:8px;width:48px;height:48px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:24px;cursor:pointer;border-radius:50%}
+@media(max-width:700px){
+ #panel{top:auto;left:0;right:0;bottom:0;width:auto;height:46%;border-radius:14px 14px 0 0;transition:height .3s}
+ #panel.min{height:118px}
+ #toggle{display:block;position:absolute;right:12px;top:12px}
+ #card{left:8px;right:8px;top:8px;width:auto;max-height:calc(54% - 16px)}
+ #dtop{top:auto;bottom:118px;left:8px;right:8px;max-width:none;justify-content:center}
+ #dtop .opt{display:none}
+ #compass{top:12px;bottom:auto;right:12px}
+ #times{bottom:62px}
+}
+@media(prefers-reduced-motion:reduce){#panel,#dio{transition:none}}
+</style>
+</head>
+<body>
+<!-- ================= VISTA 1: MAPA DE CHILE ================= -->
+<div id="mapv">
+ <div id="map" role="application" aria-label="Mapa 3D de Chile"></div>
+ <aside id="panel">
+  <header>
+   <button id="toggle" class="btn ghost" aria-label="Expandir o contraer panel">☰</button>
+   <h1>Chile <span>3D</span></h1>
+   <p class="sub">Cumbres más altas por región, paisajes y sitios patrimoniales. Cada hito tiene ficha, archivo de imágenes y maqueta 3D.</p>
+  </header>
+  <div class="ctrl">
+   <input id="q" type="search" placeholder="Buscar volcán, región, sitio…" aria-label="Buscar">
+   <div class="chips" id="chips">
+    <button class="chip" data-c="cum" aria-pressed="true"><i class="dot" style="background:var(--cum)"></i>Cumbres</button>
+    <button class="chip" data-c="nat" aria-pressed="true"><i class="dot" style="background:var(--nat)"></i>Naturales</button>
+    <button class="chip" data-c="ant" aria-pressed="true"><i class="dot" style="background:var(--ant)"></i>Antrópicos</button>
+   </div>
+   <div class="row"><label for="ex">Relieve</label><input id="ex" type="range" min="1" max="3" step="0.1" value="1.4"><output id="exv">1,4×</output></div>
+   <div class="row">
+    <button class="btn" id="tour">▶ Recorrido</button>
+    <button class="btn ghost" id="base">Base: satélite</button>
+    <button class="btn ghost" id="home">Chile</button>
+   </div>
+  </div>
+  <ul id="list"></ul>
+  <footer>DEM: AWS Terrain Tiles (SRTM 30 m). Imagen: Esri World Imagery. Textos e imágenes: Wikipedia y Wikimedia Commons (licencias libres, autoría en cada imagen). · <b>GeoIAN</b></footer>
+ </aside>
+ <article id="card" aria-live="polite"></article>
+</div>
+
+<!-- ================= VISTA 2: MAQUETA ================= -->
+<section id="dio" aria-label="Maqueta 3D">
+ <div id="dtitle"><h1 id="dName"></h1><p id="dReg"></p><p id="dAlt"></p></div>
+ <div id="dtop">
+  <button id="dBack">← Mapa de Chile</button>
+  <button id="dTex">Textura: satélite</button>
+  <label class="opt">Relieve <input id="dEx" type="range" min="1" max="3" step="0.1" value="1.5"></label>
+ </div>
+ <div id="compass" aria-hidden="true"><i></i><b>N</b></div>
+ <div id="dload"><div id="dmsg">Cargando…</div></div>
+ <nav class="bar" id="times" aria-label="Hora del día">
+  <button data-t="amanecer">🌅 Amanecer</button><button data-t="mediodia">☀️ Mediodía</button><button data-t="tarde" aria-pressed="true">⛅ Tarde</button><button data-t="atardecer">🌇 Atardecer</button><button data-t="noche">🌙 Noche</button>
+ </nav>
+ <nav class="bar" id="tools" aria-label="Controles">
+  <button id="bGirar" aria-pressed="true">⟳ Girar</button><button id="bVoltear">⇅ Voltear</button><button id="bPlanta">◎ Planta</button><button id="bInicio">⌂ Inicio</button><button id="bBosque" aria-pressed="true">▲ Bosque</button><button id="bLuz" aria-pressed="true">◐ Sombras</button><button id="bSonido" aria-pressed="false">♪ Sonido</button><button id="bFicha">ⓘ Ficha</button>
+ </nav>
+</section>
+
+<!-- ================= VISOR DE IMÁGENES ================= -->
+<div id="lb" role="dialog" aria-label="Imagen ampliada"><img alt=""><div class="cap"></div>
+ <button class="nav" id="lbp" aria-label="Anterior">‹</button><button class="nav" id="lbn" aria-label="Siguiente">›</button><button id="lbx" aria-label="Cerrar">×</button></div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+// =====================================================================
+// DATOS · n nombre · r región · c categoría · h altitud ref. · b rumbo cámara mapa · q término de búsqueda (Wikipedia/Commons)
+// =====================================================================
+const P=[
+{n:"Volcán Parinacota",r:"Arica y Parinacota",c:"cum",lat:-18.166,lon:-69.142,h:6348,b:200,q:"Volcán Parinacota",d:"Estratovolcán de cono casi perfecto en la frontera con Bolivia, gemelo del Pomerape (Payachatas). Se refleja en el lago Chungará.",s:"Global Volcanism Program; Marca Chile indica 6.282 m."},
+{n:"Lago Chungará",r:"Arica y Parinacota",c:"nat",lat:-18.25,lon:-69.17,h:4517,b:60,q:"Lago Chungará",d:"Uno de los lagos más altos del mundo, al pie del Parinacota, en la Reserva de la Biosfera Lauca.",s:"CONAF."},
+{n:"Momias Chinchorro · Morro de Arica",r:"Arica y Parinacota",c:"ant",lat:-18.481,lon:-70.324,h:130,b:120,q:"Morro de Arica",d:"Asentamientos y momificación artificial de la cultura Chinchorro, la más antigua conocida. Patrimonio Mundial UNESCO (2021).",s:"UNESCO."},
+{n:"Volcán Sillajhuay",r:"Tarapacá",c:"cum",lat:-19.743,lon:-68.693,h:5982,b:250,q:"Sillajhuay",d:"Complejo volcánico fronterizo con Bolivia, también llamado Alto Toroni; cumbre 'ultra' por su prominencia.",s:"Marca Chile (2022)."},
+{n:"Gigante de Tarapacá",z:15,r:"Tarapacá",c:"ant",lat:-19.949,lon:-69.634,h:1300,b:270,q:"Gigante de Atacama geoglifo",d:"Geoglifo antropomorfo de 119 m en el cerro Unita, uno de los mayores del mundo.",s:"Consejo de Monumentos Nacionales."},
+{n:"Salitreras Humberstone y Santa Laura",r:"Tarapacá",c:"ant",lat:-20.206,lon:-69.795,h:1050,b:30,q:"Oficina salitrera Humberstone",d:"Oficinas salitreras que resumen la época del 'oro blanco'. Patrimonio Mundial UNESCO (2005).",s:"UNESCO."},
+{n:"Volcán Llullaillaco",r:"Antofagasta",c:"cum",lat:-24.720,lon:-68.537,h:6739,b:240,q:"Llullaillaco",d:"Segundo volcán activo más alto del mundo; en su cumbre se hallaron momias incas excepcionalmente conservadas.",s:"Marca Chile (2022)."},
+{n:"Volcán Licancabur",r:"Antofagasta",c:"nat",lat:-22.833,lon:-67.883,h:5916,b:200,q:"Licancabur",d:"Cono volcánico sagrado para el pueblo lickanantay, que domina San Pedro de Atacama.",s:"SERNAGEOMIN."},
+{n:"Géiseres del Tatio",z:13,r:"Antofagasta",c:"nat",lat:-22.335,lon:-68.010,h:4320,b:90,q:"El Tatio géiseres",d:"Mayor campo geotérmico del hemisferio sur, con más de 80 géiseres activos al amanecer.",s:"SERNATUR."},
+{n:"Valle de la Luna",z:13,r:"Antofagasta",c:"nat",lat:-22.917,lon:-68.285,h:2500,b:300,q:"Valle de la Luna Chile",d:"Cordillera de la Sal modelada por viento y agua; parte de la Reserva Nacional Los Flamencos.",s:"CONAF."},
+{n:"Salar de Atacama",r:"Antofagasta",c:"nat",lat:-23.29,lon:-68.18,h:2300,b:80,q:"Salar de Atacama",d:"Mayor salar de Chile y una de las principales reservas de litio del mundo; flamencos en la laguna Chaxa.",s:"CONAF."},
+{n:"Mina Chuquicamata",z:13,r:"Antofagasta",c:"ant",lat:-22.29,lon:-68.90,h:2850,b:0,q:"Chuquicamata",d:"Uno de los mayores rajos abiertos de cobre del mundo, operado por Codelco.",s:"Codelco."},
+{n:"Observatorio ALMA",r:"Antofagasta",c:"ant",lat:-23.023,lon:-67.755,h:5050,b:90,q:"Atacama Large Millimeter Array",d:"Radiotelescopio de 66 antenas en el llano de Chajnantor, a más de 5.000 m.",s:"ESO / ALMA."},
+{n:"Mano del Desierto",z:15,r:"Antofagasta",c:"ant",lat:-24.158,lon:-70.156,h:1100,b:180,q:"Mano del Desierto",d:"Escultura de Mario Irarrázabal (1992) junto a la Ruta 5.",s:"SERNATUR."},
+{n:"Observatorio Paranal (VLT)",r:"Antofagasta",c:"ant",lat:-24.627,lon:-70.404,h:2635,b:60,q:"Observatorio Paranal",d:"Very Large Telescope de ESO, uno de los sitios astronómicos más productivos del mundo.",s:"ESO."},
+{n:"Nevado Ojos del Salado",r:"Atacama",c:"cum",lat:-27.109,lon:-68.541,h:6891,b:260,q:"Ojos del Salado",d:"Punto más alto de Chile y volcán más alto del planeta.",s:"Marca Chile (2022)."},
+{n:"Parque Nacional Pan de Azúcar",z:13,r:"Atacama",c:"nat",lat:-26.15,lon:-70.65,h:300,b:120,q:"Parque nacional Pan de Azúcar",d:"Costa desértica donde la cordillera de la Costa cae al mar; colonias de pingüino de Humboldt.",s:"CONAF."},
+{n:"Nevado Olivares",r:"Coquimbo",c:"cum",lat:-30.25,lon:-69.89,h:6216,b:230,q:"Cerro Olivares",d:"Macizo fronterizo con San Juan (Argentina), en la cabecera del valle del Elqui.",s:"Marca Chile (2022). Coordenada aproximada."},
+{n:"Valle del Elqui",z:13,r:"Coquimbo",c:"nat",lat:-30.03,lon:-70.71,h:650,b:70,q:"Valle del Elqui",d:"Valle transversal de cielos limpios, cuna del pisco y de Gabriela Mistral.",s:"SERNATUR."},
+{n:"Nevado Juncal",r:"Valparaíso",c:"cum",lat:-33.034,lon:-70.105,h:5968,b:210,q:"Nevado Juncal",d:"Cumbre glaciada en el límite con la Región Metropolitana; origen del río Aconcagua.",s:"Marca Chile (2022); otras fuentes ~6.110 m."},
+{n:"Rapa Nui · Ahu Tongariki",r:"Valparaíso",c:"ant",lat:-27.126,lon:-109.277,h:20,b:300,q:"Ahu Tongariki",d:"Plataforma con 15 moai frente al volcán Rano Raraku. Parque Nacional Rapa Nui, Patrimonio Mundial (1995).",s:"UNESCO."},
+{n:"Cristo Redentor de los Andes",r:"Valparaíso",c:"ant",lat:-32.822,lon:-70.072,h:3832,b:180,q:"Cristo Redentor de los Andes",d:"Monumento de 1904 en el paso de La Cumbre, símbolo de la paz chileno-argentina.",s:"Consejo de Monumentos Nacionales."},
+{n:"Barrio histórico de Valparaíso",r:"Valparaíso",c:"ant",lat:-33.039,lon:-71.628,h:60,b:200,q:"Valparaíso ascensores",d:"Anfiteatro de cerros con ascensores y arquitectura portuaria. Patrimonio Mundial UNESCO (2003).",s:"UNESCO."},
+{n:"Volcán Tupungato",r:"Metropolitana",c:"cum",lat:-33.358,lon:-69.770,h:6570,b:250,q:"Tupungato",d:"Montaña más alta de los Andes al sur del Aconcagua, visible desde Santiago.",s:"Marca Chile (2022)."},
+{n:"Embalse El Yeso",z:13,r:"Metropolitana",c:"nat",lat:-33.676,lon:-70.088,h:2500,b:60,q:"Embalse El Yeso",d:"Embalse de aguas turquesa en el Cajón del Maipo; reserva de agua potable para Santiago.",s:"Aguas Andinas."},
+{n:"Palacio de La Moneda",r:"Metropolitana",c:"ant",lat:-33.4429,lon:-70.6539,h:570,b:0,q:"Palacio de La Moneda",d:"Sede de la Presidencia, obra neoclásica de Joaquín Toesca (1805).",s:"Consejo de Monumentos Nacionales."},
+{n:"Costanera Center",r:"Metropolitana",c:"ant",lat:-33.4175,lon:-70.6065,h:300,b:240,q:"Gran Torre Santiago",d:"Gran Torre Santiago, de 300 m: edificio más alto de Sudamérica.",s:"Cencosud."},
+{n:"Picos del Barroso",r:"O'Higgins",c:"cum",lat:-34.30,lon:-70.02,h:5174,b:220,q:"Picos del Barroso",d:"Macizo glaciado en el límite con la Región Metropolitana; cabecera del Cachapoal.",s:"Marca Chile (2022). Coordenada aproximada."},
+{n:"Campamento Sewell",r:"O'Higgins",c:"ant",lat:-34.084,lon:-70.384,h:2150,b:90,q:"Sewell campamento minero",d:"'Ciudad de las escaleras' del mineral El Teniente. Patrimonio Mundial UNESCO (2006).",s:"UNESCO."},
+{n:"Volcán Planchón-Peteroa",r:"Maule",c:"cum",lat:-35.24,lon:-70.57,h:4113,b:230,q:"Planchón-Peteroa",d:"Complejo volcánico activo de cráteres múltiples junto al paso Vergara.",s:"Marca Chile (2022)."},
+{n:"Nevados de Chillán",r:"Ñuble",c:"cum",lat:-36.86,lon:-71.38,h:3212,b:200,q:"Nevados de Chillán",d:"Complejo volcánico con actividad reciente (2016–2023), termas y centro de esquí.",s:"Marca Chile (2022)."},
+{n:"Sierra Velluda",r:"Biobío",c:"cum",lat:-37.47,lon:-71.42,h:3585,b:300,q:"Sierra Velluda",d:"Volcán erosionado y muy glaciado frente al Antuco y la laguna del Laja.",s:"Marca Chile (2022)."},
+{n:"Saltos del Laja",z:14,r:"Biobío",c:"nat",lat:-37.215,lon:-72.375,h:100,b:10,q:"Salto del Laja",d:"Cascadas en herradura del río Laja, hito de la Ruta 5.",s:"SERNATUR."},
+{n:"Volcán Lanín",r:"La Araucanía",c:"cum",lat:-39.637,lon:-71.502,h:3747,b:250,q:"Volcán Lanín",d:"Cono fronterizo de silueta simétrica, rodeado de bosques de araucaria.",s:"Marca Chile (2022)."},
+{n:"Volcán Llaima · Conguillío",r:"La Araucanía",c:"nat",lat:-38.692,lon:-71.729,h:3125,b:60,q:"Volcán Llaima",d:"Uno de los volcanes más activos de Chile; araucarias milenarias y coladas de lava en el Parque Nacional Conguillío.",s:"CONAF / SERNAGEOMIN."},
+{n:"Volcán Villarrica",r:"Los Ríos",c:"cum",lat:-39.420,lon:-71.939,h:2840,b:200,q:"Volcán Villarrica",d:"Uno de los volcanes más activos de Sudamérica, con lago de lava en su cráter.",s:"Marca Chile (2022)."},
+{n:"Fuertes de Valdivia · Niebla",r:"Los Ríos",c:"ant",lat:-39.870,lon:-73.399,h:30,b:60,q:"Fuerte de Niebla",d:"Sistema de fortificaciones españolas de la bahía de Corral, siglos XVII–XVIII.",s:"Consejo de Monumentos Nacionales."},
+{n:"Monte Tronador",r:"Los Lagos",c:"cum",lat:-41.157,lon:-71.885,h:3491,b:240,q:"Cerro Tronador",d:"Volcán extinto y glaciado en la frontera; su nombre viene del estruendo de sus avalanchas de hielo.",s:"Marca Chile (2022)."},
+{n:"Volcán Osorno · Saltos del Petrohué",r:"Los Lagos",c:"nat",lat:-41.105,lon:-72.493,h:2652,b:40,q:"Volcán Osorno",d:"Cono casi perfecto junto al lago Llanquihue; a sus pies, los rápidos del Petrohué en el Parque Nacional Vicente Pérez Rosales, el más antiguo de Chile.",s:"CONAF."},
+{n:"Volcán Calbuco",r:"Los Lagos",c:"nat",lat:-41.330,lon:-72.614,h:2003,b:80,q:"Volcán Calbuco",d:"Volcán explosivo cuya erupción de 2015 cubrió de ceniza el sur de Chile y Argentina.",s:"SERNAGEOMIN."},
+{n:"Iglesias de Chiloé · Castro",r:"Los Lagos",c:"ant",lat:-42.481,lon:-73.762,h:20,b:90,q:"Iglesia de San Francisco de Castro",d:"Iglesia de San Francisco de Castro, una de las 16 iglesias de madera Patrimonio Mundial UNESCO (2000).",s:"UNESCO."},
+{n:"Monte San Valentín",r:"Aysén",c:"cum",lat:-46.595,lon:-73.345,h:3910,b:260,q:"Monte San Valentín",d:"Cumbre más alta de la Patagonia, sobre el Campo de Hielo Norte.",s:"Marca Chile (2022)."},
+{n:"Ventisquero Colgante (Queulat)",z:13,r:"Aysén",c:"nat",lat:-44.465,lon:-72.527,h:600,b:110,q:"Parque nacional Queulat",d:"Glaciar suspendido sobre un acantilado que alimenta una cascada a la laguna Témpanos.",s:"CONAF."},
+{n:"Capillas de Mármol",z:14,r:"Aysén",c:"nat",lat:-46.645,lon:-72.617,h:200,b:20,q:"Capillas de Mármol",d:"Cavernas de mármol esculpidas por el lago General Carrera.",s:"Santuario de la Naturaleza."},
+{n:"Laguna San Rafael",r:"Aysén",c:"nat",lat:-46.65,lon:-73.88,h:0,b:90,q:"Laguna San Rafael",d:"Laguna con témpanos donde termina el glaciar San Rafael. Reserva de la Biosfera.",s:"CONAF."},
+{n:"Volcán Lautaro",r:"Magallanes",c:"cum",lat:-49.019,lon:-73.504,h:3623,b:250,q:"Volcán Lautaro",d:"Volcán activo cubierto de hielo en el Campo de Hielo Sur, junto al glaciar Pío XI.",s:"Marca Chile (2022)."},
+{n:"Torres del Paine",r:"Magallanes",c:"nat",lat:-50.975,lon:-72.99,h:2600,b:300,q:"Torres del Paine",d:"Agujas de granito del macizo del Paine; Reserva de la Biosfera.",s:"CONAF."},
+{n:"Glaciar Grey",r:"Magallanes",c:"nat",lat:-51.00,lon:-73.22,h:50,b:340,q:"Glaciar Grey",d:"Lengua del Campo de Hielo Sur que termina en el lago Grey; indicador del retroceso glaciar.",s:"CONAF."},
+{n:"Cabo de Hornos",r:"Magallanes",c:"nat",lat:-55.958,lon:-67.218,h:400,b:200,q:"Cabo de Hornos",d:"Extremo austral de América, Parque Nacional y Reserva de la Biosfera.",s:"CONAF."}
+];
+const CAT={cum:"Cumbre más alta de la región",nat:"Lugar natural",ant:"Sitio antrópico / patrimonial"};
+const ORD=["Arica y Parinacota","Tarapacá","Antofagasta","Atacama","Coquimbo","Valparaíso","Metropolitana","O'Higgins","Maule","Ñuble","Biobío","La Araucanía","Los Ríos","Los Lagos","Aysén","Magallanes"],RK={cum:0,nat:1,ant:2};
+P.sort((a,b)=>ORD.indexOf(a.r)-ORD.indexOf(b.r)||RK[a.c]-RK[b.c]);
+const fmt=n=>Math.round(n).toLocaleString("es-CL");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const strip=h=>{const d=document.createElement("div");d.innerHTML=String(h||"");return (d.textContent||"").replace(/\s+/g," ").trim()};
+const $=id=>document.getElementById(id);
+const ESRI="https://server.arcgisonline.com/ArcGIS/rest/services/";
+const TERR="https://s3.amazonaws.com/elevation-tiles-prod/terrarium/";
+
+// =====================================================================
+// VISTA 1 · MAPA DE CHILE (MapLibre)
+// =====================================================================
+const DEMSRC=()=>({type:"raster-dem",tiles:[TERR+"{z}/{x}/{y}.png"],encoding:"terrarium",tileSize:256,maxzoom:15,attribution:"DEM: AWS Terrain Tiles"});
+const HOME={center:[-71.0,-36.5],zoom:3.6,pitch:35,bearing:-10};
+const map=new maplibregl.Map({container:"map",maxPitch:85,...HOME,
+ style:{version:8,sources:{
+  sat:{type:"raster",tiles:[ESRI+"World_Imagery/MapServer/tile/{z}/{y}/{x}"],tileSize:256,maxzoom:19,attribution:"Imagen © Esri, Maxar, Airbus, USGS"},
+  topo:{type:"raster",tiles:[ESRI+"World_Topo_Map/MapServer/tile/{z}/{y}/{x}"],tileSize:256,maxzoom:19},
+  lbl:{type:"raster",tiles:[ESRI+"Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"],tileSize:256,maxzoom:19},
+  dem:DEMSRC(),hs:DEMSRC()},
+  layers:[{id:"sat",type:"raster",source:"sat"},{id:"topo",type:"raster",source:"topo",layout:{visibility:"none"}},
+   {id:"hs",type:"hillshade",source:"hs",paint:{"hillshade-exaggeration":.35,"hillshade-shadow-color":"#13242e"}},
+   {id:"lbl",type:"raster",source:"lbl",paint:{"raster-opacity":.85}}],
+  terrain:{source:"dem",exaggeration:1.4},
+  sky:{"sky-color":"#6fa8d6","horizon-color":"#dbe9f2","fog-color":"#dbe9f2","sky-horizon-blend":.6,"horizon-fog-blend":.5,"fog-ground-blend":.3}}});
+map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"bottom-right");
+map.addControl(new maplibregl.ScaleControl({unit:"metric"}),"bottom-right");
+
+const list=$("list"),card=$("card"),q=$("q"),on={cum:true,nat:true,ant:true};let sel=-1;
+const markers=P.map((p,i)=>{const el=document.createElement("div");el.className="mk "+p.c;if(p.c!=="cum")el.style.background=`var(--${p.c})`;el.title=p.n;
+ el.addEventListener("click",e=>{e.stopPropagation();go(i)});return new maplibregl.Marker({element:el,anchor:p.c==="cum"?"bottom":"center"}).setLngLat([p.lon,p.lat]).addTo(map)});
+function render(){const t=q.value.trim().toLowerCase();let last="",html="";
+ P.forEach((p,i)=>{const vis=on[p.c]&&(!t||(p.n+" "+p.r+" "+CAT[p.c]).toLowerCase().includes(t));markers[i].getElement().style.display=vis?"":"none";if(!vis)return;
+  if(p.r!==last&&!t){html+=`<li class="reg" aria-hidden="true">${esc(p.r)}</li>`;last=p.r}
+  html+=`<li data-i="${i}" class="${i===sel?"on":""}" tabindex="0"><i class="dot" style="background:var(--${p.c})"></i><span><b>${esc(p.n)}</b><small>${t?esc(p.r)+" · ":""}${CAT[p.c]}</small></span><span class="h">${p.c==="cum"?fmt(p.h)+" m":""}</span></li>`});
+ list.innerHTML=html||`<li style="display:block;color:var(--mut)">Sin resultados.</li>`}
+list.addEventListener("click",e=>{const li=e.target.closest("li[data-i]");if(li)go(+li.dataset.i)});
+list.addEventListener("keydown",e=>{if(e.key==="Enter"){const li=e.target.closest("li[data-i]");if(li)go(+li.dataset.i)}});
+q.addEventListener("input",render);
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;on[b.dataset.c]=!on[b.dataset.c];b.setAttribute("aria-pressed",on[b.dataset.c]);render()});
+$("ex").addEventListener("input",()=>{const v=+$("ex").value;$("exv").textContent=v.toFixed(1).replace(".",",")+"×";map.setTerrain({source:"dem",exaggeration:v})});
+let satOn=true;$("base").onclick=e=>{satOn=!satOn;map.setLayoutProperty("sat","visibility",satOn?"visible":"none");map.setLayoutProperty("topo","visibility",satOn?"none":"visible");e.target.textContent="Base: "+(satOn?"satélite":"topográfica")};
+$("home").onclick=()=>{stopTour();sel=-1;card.style.display="none";render();map.flyTo({...HOME,duration:2500})};
+$("toggle").onclick=()=>$("panel").classList.toggle("min");
+map.on("click",()=>{card.style.display="none"});
+
+// ---------- Wikipedia + Wikimedia Commons (en vivo, CORS anónimo) ----------
+const cache={};
+async function wiki(p){const k="w"+p.q;if(cache[k])return cache[k];
+ const u="https://es.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&gsrsearch="+encodeURIComponent(p.q)+"&prop=pageimages|extracts|info&inprop=url&exintro=1&explaintext=1&exsentences=3&pithumbsize=900";
+ const j=await (await fetch(u)).json();const pg=j.query&&Object.values(j.query.pages)[0];return cache[k]=pg||null}
+const yearOf=s=>{const m=strip(s).match(/\b(1[5-9]\d\d|20[0-2]\d)\b/);return m?+m[1]:null};
+async function commons(p){const k="c"+p.q;if(cache[k])return cache[k];
+ const qs=[p.q+" filetype:bitmap",p.q+" (antigua OR histórica OR historic OR old OR postal OR grabado OR litografía OR mapa OR plano) filetype:bitmap"];
+ const seen=new Set(),out=[];
+ for(const s of qs){try{
+  const u="https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=30&gsrsearch="+encodeURIComponent(s)+"&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=360&iiextmetadatafilter=DateTimeOriginal|DateTime|Artist|LicenseShortName|ObjectName|ImageDescription";
+  const j=await (await fetch(u)).json();
+  for(const pg of Object.values((j.query||{}).pages||{})){const ii=(pg.imageinfo||[])[0];if(!ii||!ii.thumburl||seen.has(pg.title))continue;seen.add(pg.title);
+   const m=ii.extmetadata||{},y=yearOf((m.DateTimeOriginal||{}).value)??null;
+   out.push({t:strip((m.ObjectName||{}).value)||pg.title.replace(/^File:|^Archivo:/,"").replace(/\.[a-z]+$/i,""),thumb:ii.thumburl,big:ii.thumburl.replace(/\/\d+px-/,"/1280px-"),page:ii.descriptionurl,y,
+    a:strip((m.Artist||{}).value).slice(0,90),lic:strip((m.LicenseShortName||{}).value),desc:strip((m.ImageDescription||{}).value).slice(0,240)})}
+ }catch(e){}}
+ out.sort((a,b)=>(a.y??9999)-(b.y??9999));return cache[k]=out}
+
+let LB=[],LBi=0;
+function lbShow(i){if(!LB.length)return;LBi=(i+LB.length)%LB.length;const it=LB[LBi];const img=$("lb").querySelector("img");img.src=it.big;img.onerror=()=>{img.onerror=null;img.src=it.thumb};img.alt=it.t;
+ $("lb").querySelector(".cap").innerHTML=`<b>${esc(it.t)}</b>${it.y?" · "+it.y:""}<br>${it.desc?esc(it.desc)+"<br>":""}${it.a?"Autor: "+esc(it.a)+" · ":""}${it.lic?"Licencia: "+esc(it.lic)+" · ":""}<a href="${esc(it.page)}" target="_blank" rel="noopener">Ver en ${it.src||"Wikimedia Commons"}</a>`;
+ $("lb").style.display="grid"}
+$("lbx").onclick=()=>$("lb").style.display="none";$("lbp").onclick=()=>lbShow(LBi-1);$("lbn").onclick=()=>lbShow(LBi+1);
+addEventListener("keydown",e=>{if($("lb").style.display!=="grid")return;if(e.key==="Escape")$("lbx").click();if(e.key==="ArrowLeft")lbShow(LBi-1);if(e.key==="ArrowRight")lbShow(LBi+1)});
+
+let galFilter="all";
+function drawGal(items){const g=card.querySelector(".gal"),hint=card.querySelector(".ghint");if(!g)return;
+ const arr=galFilter==="old"?items.filter(x=>x.y&&x.y<1980):items;LB=arr;
+ g.innerHTML=arr.slice(0,30).map((x,i)=>`<button data-k="${i}" class="${x.y&&x.y<1980?"old":""}" aria-label="${esc(x.t)}"><img loading="lazy" src="${esc(x.thumb)}" alt="">${x.y?`<span>${x.y}</span>`:""}</button>`).join("");
+ const nOld=items.filter(x=>x.y&&x.y<1980).length;
+ hint.textContent=items.length?`${items.length} imágenes · ${nOld} anteriores a 1980 (ordenadas de la más antigua a la más reciente).`:"Sin imágenes encontradas en Commons para este hito.";}
+
+async function go(i,dur){
+ const p=P[i];sel=i;render();
+ const z=p.c==="cum"?11.8:p.c==="nat"?12.6:15.6;
+ map.flyTo({center:[p.lon,p.lat],zoom:z,pitch:p.c==="ant"?60:72,bearing:p.b,duration:dur||4500,essential:true});
+ galFilter="all";
+ card.innerHTML=`<button class="x" aria-label="Cerrar">×</button><figure class="hero" hidden><img alt=""><figcaption></figcaption></figure>
+ <div class="in"><h2>${esc(p.n)}</h2><div class="meta">${CAT[p.c]} · Región de ${esc(p.r)}</div>
+ ${p.c==="cum"?`<div class="alt">${fmt(p.h)} m s.n.m.</div>`:""}
+ <p>${esc(p.d)}</p>
+ <button class="btn go3d">⛰ Ver maqueta 3D con ortoimagen</button>
+ <div class="wk"></div>
+ <h3>Archivo de imágenes</h3>
+ <div class="chips" style="margin-bottom:8px"><button class="chip" data-g="all" aria-pressed="true">Todas</button><button class="chip" data-g="old" aria-pressed="false">Históricas (antes de 1980)</button></div>
+ <div class="gal"><span class="ghint" style="grid-column:1/-1">Buscando en Wikimedia Commons…</span></div><p class="ghint"></p>
+ <div class="src">${p.lat.toFixed(3)}°, ${p.lon.toFixed(3)}° · Dato: ${esc(p.s)}</div></div>`;
+ card.style.display="block";card.scrollTop=0;
+ card.querySelector(".x").onclick=()=>{card.style.display="none"};
+ card.querySelector(".go3d").onclick=()=>openDio(p);
+ card.querySelector(".chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;galFilter=b.dataset.g;card.querySelectorAll("[data-g]").forEach(x=>x.setAttribute("aria-pressed",x===b));commons(p).then(drawGal)};
+ card.querySelector(".gal").onclick=e=>{const b=e.target.closest("button[data-k]");if(b)lbShow(+b.dataset.k)};
+ if(innerWidth<=700)$("panel").classList.add("min");
+ wiki(p).then(pg=>{if(sel!==i||!pg)return;const w=card.querySelector(".wk");
+  w.innerHTML=`<p>${esc(pg.extract||"")}</p><p class="src">Texto: <a href="${esc(pg.fullurl)}" target="_blank" rel="noopener">Wikipedia, "${esc(pg.title)}"</a> (CC BY-SA 4.0).</p>`;
+  if(pg.thumbnail){const f=card.querySelector(".hero");f.hidden=false;f.querySelector("img").src=pg.thumbnail.source;f.querySelector("figcaption").textContent="Imagen principal del artículo de Wikipedia.";
+   f.onclick=()=>{LB=[{t:pg.title,thumb:pg.thumbnail.source,big:pg.thumbnail.source,page:pg.fullurl,src:"Wikipedia",y:null,a:"",lic:"",desc:""}];lbShow(0)}}
+ }).catch(()=>{});
+ commons(p).then(items=>{if(sel===i)drawGal(items)}).catch(()=>{const g=card.querySelector(".gal");if(g)g.innerHTML=`<span class="ghint">No se pudo consultar Wikimedia Commons.</span>`});
+}
+
+let tourT=null,tourI=0;
+function stopTour(){clearTimeout(tourT);tourT=null;$("tour").textContent="▶ Recorrido"}
+function step(){const c=P.map((p,i)=>p.c==="cum"?i:-1).filter(i=>i>=0);if(tourI>=c.length){stopTour();return}
+ const i=c[tourI++];go(i,5000);tourT=setTimeout(()=>{map.easeTo({bearing:P[i].b+70,duration:5000,easing:t=>t});tourT=setTimeout(step,5200)},5200)}
+$("tour").onclick=()=>{if(tourT){stopTour();map.stop()}else{tourI=0;$("tour").textContent="■ Detener";step()}};
+map.on("dragstart",()=>{if(tourT)stopTour()});
+render();
+
+// =====================================================================
+// VISTA 2 · MAQUETA 3D (Three.js) con ortoimagen Esri y DEM Terrarium
+// =====================================================================
+const mobile=Math.min(innerWidth,innerHeight)<700;
+const N=mobile?180:240,G=N+1,SIZE=100,BASE=-7,MAXT=mobile?6000:14000,W=600;
+let R=null; // estado Three
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t;
+const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const interp=(tab,x)=>{if(x<=tab[0][0])return tab[0][1];for(let i=1;i<tab.length;i++)if(x<=tab[i][0]){const[a,b]=[tab[i-1],tab[i]];return lerp(a[1],b[1],(x-a[0])/(b[0]-a[0]))}return tab[tab.length-1][1]};
+const hash=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s)};
+const vnoise=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,fu=u*u*(3-2*u),fv=v*v*(3-2*v);return lerp(lerp(hash(i,j),hash(i+1,j),fu),lerp(hash(i,j+1),hash(i+1,j+1),fu),fv)};
+const fbm=(x,y)=>vnoise(x,y)*.55+vnoise(x*2.1,y*2.1)*.3+vnoise(x*4.3,y*4.3)*.15;
+
+function tileWin(lat,lon,Z){const n=2**Z,lr=lat*Math.PI/180;
+ const X=(lon+180)/360*n*256,Y=(1-Math.log(Math.tan(lr)+1/Math.cos(lr))/Math.PI)/2*n*256;
+ return {x0:Math.floor(X-W/2),y0:Math.floor(Y-W/2),mpp:156543.03392*Math.cos(lr)/n}}
+function loadTiles(urlFn,z,sx0,sy0,SW,prog){ // dibuja teselas en un lienzo SW×SW con origen (sx0,sy0) en píxeles globales
+ const cv=document.createElement("canvas");cv.width=cv.height=SW;const ctx=cv.getContext("2d",{willReadFrequently:true});
+ const t=[];for(let tx=Math.floor(sx0/256);tx<=Math.floor((sx0+SW-1)/256);tx++)for(let ty=Math.floor(sy0/256);ty<=Math.floor((sy0+SW-1)/256);ty++)t.push([tx,ty]);
+ let done=0,ok=0;
+ return Promise.all(t.map(([tx,ty])=>new Promise(res=>{const im=new Image();im.crossOrigin="anonymous";
+  im.onload=()=>{ctx.drawImage(im,tx*256-sx0,ty*256-sy0);ok++;prog(++done/t.length);res()};im.onerror=()=>{prog(++done/t.length);res()};im.src=urlFn(z,tx,ty)}))).then(()=>ok?{cv,ctx,ok,n:t.length}:null)}
+
+async function fetchAll(p,msg){
+ const Z=p.z||(p.c==="ant"?14:12),w=tileWin(p.lat,p.lon,Z);
+ const dem=await loadTiles((z,x,y)=>`${TERR}${z}/${x}/${y}.png`,Z,w.x0,w.y0,W,f=>msg(`Descargando DEM… ${Math.round(f*100)} %`));
+ if(!dem||dem.ok<dem.n)throw new Error("dem");
+ const d=dem.ctx.getImageData(0,0,W,W).data,h=new Float32Array(W*W);
+ for(let i=0;i<W*W;i++)h[i]=d[4*i]*256+d[4*i+1]+d[4*i+2]/256-32768;
+ let sat=null;const SZ=Math.min(Z+(mobile?1:2),17),f=2**(SZ-Z);
+ try{sat=await loadTiles((z,x,y)=>`${ESRI}World_Imagery/MapServer/tile/${z}/${y}/${x}`,SZ,w.x0*f,w.y0*f,W*f,fr=>msg(`Descargando ortoimagen… ${Math.round(fr*100)} %`))}catch(e){sat=null}
+ return {h,mpp:w.mpp,lat:p.lat,sat:sat&&sat.cv,blockKm:W*w.mpp/1000}}
+function resample(h){const out=new Float32Array(G*G),s=(W-1)/N;
+ for(let j=0;j<G;j++)for(let i=0;i<G;i++){const x=i*s,y=j*s,x0=Math.floor(x),y0=Math.floor(y),x1=Math.min(x0+1,W-1),y1=Math.min(y0+1,W-1),u=x-x0,v=y-y0;
+  out[j*G+i]=lerp(lerp(h[y0*W+x0],h[y0*W+x1],u),lerp(h[y1*W+x0],h[y1*W+x1],u),v)}
+ const sm=out.slice();for(let j=1;j<N;j++)for(let i=1;i<N;i++){let a=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++)a+=out[(j+dj)*G+i+di];sm[j*G+i]=a/9}return sm}
+
+function canvasTex(draw,w=512,h=256){const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
+function initThree(){
+ const T=THREE,r={};
+ r.renderer=new T.WebGLRenderer({antialias:true,alpha:true});r.renderer.setPixelRatio(Math.min(devicePixelRatio,2));r.renderer.setSize(innerWidth,innerHeight);
+ r.renderer.outputEncoding=T.sRGBEncoding;r.renderer.shadowMap.enabled=true;r.renderer.shadowMap.type=T.PCFSoftShadowMap;$("dio").prepend(r.renderer.domElement);
+ r.scene=new T.Scene();r.camera=new T.PerspectiveCamera(38,innerWidth/innerHeight,.5,1500);
+ r.home=new T.Vector3(60,70,104).multiplyScalar(innerWidth<innerHeight?1.45:1);r.camera.position.copy(r.home);
+ r.controls=new T.OrbitControls(r.camera,r.renderer.domElement);Object.assign(r.controls,{enableDamping:true,autoRotate:true,autoRotateSpeed:.6,minDistance:25,maxDistance:420});
+ r.hemi=new T.HemisphereLight(0xffffff,0x444444,.6);r.sun=new T.DirectionalLight(0xffffff,2);r.sun.castShadow=true;r.sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);
+ Object.assign(r.sun.shadow.camera,{left:-80,right:80,top:80,bottom:-80,near:1,far:500});r.sun.shadow.bias=-.0004;r.sun.shadow.normalBias=.35;
+ r.scene.add(r.hemi,r.sun,r.sun.target);r.group=new T.Group();r.scene.add(r.group);
+ r.wood=new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.6,map:canvasTex((g,w,h)=>{g.fillStyle="#8a4b25";g.fillRect(0,0,w,h);
+  for(let y=0;y<h;y++){const t=Math.sin(y*.35+Math.sin(y*.07)*3)*.5+.5;g.fillStyle=`rgba(${60+t*60|0},${28+t*25|0},${10+t*10|0},${.25+t*.35})`;g.fillRect(0,y,w,1)}})});
+ r.strata=new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.95,map:canvasTex((g,w,h)=>{ // corte geológico: suelo, regolito y estratos
+  const L=[["#3b2a1c",.06],["#6b4a2e",.08],["#8c6a45",.1],["#a58660",.12],["#7a6a5c",.12],["#9b8c7a",.14],["#6e645c",.14],["#57504b",.24]];let y=0;
+  for(const[c,f]of L){g.fillStyle=c;g.fillRect(0,y,w,f*h+1);y+=f*h}
+  for(let k=0;k<2500;k++){g.fillStyle=`rgba(${Math.random()<.5?0:255},${Math.random()<.5?0:240},${Math.random()<.5?0:220},${Math.random()*.12})`;g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*3,1+Math.random()*2)}
+  for(let k=0;k<14;k++){g.strokeStyle=`rgba(30,20,10,${.15+Math.random()*.2})`;g.beginPath();const yy=Math.random()*h;g.moveTo(0,yy);for(let x=0;x<=w;x+=16)g.lineTo(x,yy+Math.sin(x*.03+k)*3);g.stroke()}},512,512)});
+ r.treeMat=new T.MeshStandardMaterial({flatShading:true,roughness:.9});
+ r.con=new T.ConeGeometry(.42,1.5,6).translate(0,.85,0);r.brd=new T.IcosahedronGeometry(.55,0).scale(1,1.15,1).translate(0,.75,0);
+ r.trees=[];r.tw=null;r.exag=1.5;r.mode="sat";
+ addEventListener("resize",()=>{r.camera.aspect=innerWidth/innerHeight;r.camera.updateProjectionMatrix();r.renderer.setSize(innerWidth,innerHeight)});
+ r.renderer.domElement.addEventListener("pointerdown",()=>{r.tw=null});
+ const loop=now=>{requestAnimationFrame(loop);if($("dio").style.display!=="block")return;
+  if(r.tw){const k=clamp((now-r.tw.t0)/r.tw.d,0,1),e=k<.5?2*k*k:1-(-2*k+2)**2/2;r.camera.position.lerpVectors(r.tw.a,r.tw.b,e);if(k>=1)r.tw=null}
+  r.controls.update();$("compass").style.transform=`rotate(${r.controls.getAzimuthalAngle()}rad)`;r.renderer.render(r.scene,r.camera)};
+ requestAnimationFrame(loop);return r}
+
+const COL0={snow:0xf4f6f8,snow2:0xdfe6ee,rock:0x7d746c,lava:0x5a4a42,scree:0x8c7a6b,meadow:0x8fae5a,meadow2:0x9fae5e,forestF:0x2f5a2a,desert:0xc8a477,desert2:0xa86f4a,puna:0x9a8a74,salar:0xeae5d7,lake:0x3b7fb0,sea:0x2a5f8f,river:0x4d93c4,farm1:0xa9c46a,farm2:0xb9b26a,farm3:0x7fa356};
+let COL=null,DIO=null,forestFrac=0,riverFrac=0;
+function build(){
+ const T=THREE,r=R,D=DIO;if(!COL){COL={};for(const k in COL0)COL[k]=new T.Color(COL0[k]).convertSRGBToLinear()}
+ while(r.group.children.length){const o=r.group.children.pop();o.geometry&&o.geometry.dispose()}
+ const hg=D.hg,a=-D.lat,cell=W*D.mpp/N,mPU=W*D.mpp/SIZE,sat=r.mode==="sat"&&D.sat;
+ let hmin=1e9,hmax=-1e9;for(const h of hg){hmin=Math.min(hmin,Math.max(h,0));hmax=Math.max(hmax,h)}
+ const yOf=h=>(Math.max(h,0)-hmin)/mPU*r.exag+.6;
+ const snowL=interp([[18,5700],[24,5900],[27,5750],[30,5000],[33,4000],[35,3300],[37,2600],[39,2050],[41,1750],[44,1450],[47,1250],[50,1050],[55,750]],a);
+ const fd=interp([[18,0],[29,0],[31,.05],[33,.15],[35,.35],[37,.6],[39,.85],[41,1],[48,1],[52,.7],[56,.6]],a);
+ const treeL=snowL-(a>36?650:1600),wet=sstep(28,36,a);
+ const slope=new Float32Array(G*G);
+ for(let j=0;j<G;j++)for(let i=0;i<G;i++){const l=hg[j*G+Math.max(i-1,0)],rr=hg[j*G+Math.min(i+1,N)],u=hg[Math.max(j-1,0)*G+i],d=hg[Math.min(j+1,N)*G+i];slope[j*G+i]=Math.atan(Math.hypot((rr-l)/(2*cell),(d-u)/(2*cell)))*57.3}
+ const water=new Uint8Array(G*G);
+ for(let j=2;j<N-1;j++)for(let i=2;i<N-1;i++){const k=j*G+i,h=hg[k];if(h<=1)continue;let mn=1e9,mx=-1e9;
+  for(let dj=-2;dj<=2;dj++)for(let di=-2;di<=2;di++){const v=hg[(j+dj)*G+i+di];mn=Math.min(mn,v);mx=Math.max(mx,v)}if(mx-mn<1.2&&slope[k]<.5)water[k]=(a<30&&h>2000)?3:1}
+ for(let k=0;k<G*G;k++)if(hg[k]<=1)water[k]=2;
+ const ord=[...Array(G*G).keys()].sort((p,q)=>hg[q]-hg[p]),acc=new Float32Array(G*G).fill(1);
+ for(const k of ord){const i=k%G,j=(k/G)|0;let b=-1,bd=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const ii=i+di,jj=j+dj;if(ii<0||jj<0||ii>N||jj>N)continue;const q2=jj*G+ii,dz=(hg[k]-hg[q2])/(di&&dj?1.414:1);if(dz>bd){bd=dz;b=q2}}if(b>=0)acc[b]+=acc[k]}
+ const thr=G*G*.0016,river=new Uint8Array(G*G);let nr=0;
+ for(let k=0;k<G*G;k++)if(acc[k]>thr&&!water[k]&&hg[k]<snowL){river[k]=acc[k]>thr*10?2:1;nr++}
+ riverFrac=wet*Math.min(1,nr/(G*G*.02));
+ // muestra de la ortoimagen a resolución de malla (color y verdor para el bosque)
+ let px=null;if(sat){const c=document.createElement("canvas");c.width=c.height=G;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(D.sat,0,0,G,G);px=g.getImageData(0,0,G,G).data}
+ const geo=new T.PlaneGeometry(SIZE,SIZE,N,N);geo.rotateX(-Math.PI/2);
+ const pos=geo.attributes.position,cols=new Float32Array(G*G*3),prob=new Float32Array(G*G),tcol=new Float32Array(G*G*3),c=new T.Color(),mix=(x,y,t)=>{c.r=lerp(x.r,y.r,t);c.g=lerp(x.g,y.g,t);c.b=lerp(x.b,y.b,t)};
+ for(let j=0;j<G;j++)for(let i=0;i<G;i++){
+  const k=j*G+i,h=hg[k],s=slope[k],nx=i/N*7,ny=j/N*7,n=fbm(nx,ny),sn=snowL+(n-.5)*350+s*4;let y=yOf(h);
+  if(!sat){
+   if(water[k]===2)c.copy(COL.sea);else if(water[k]===1)c.copy(COL.lake);else if(water[k]===3)c.copy(COL.salar);
+   else if(h>sn&&s<55)mix(COL.snow,COL.snow2,n);else if(s>38)mix(COL.rock,COL.scree,n);
+   else if(h>treeL+(n-.5)*250)mix(fd>.1?COL.lava:COL.puna,COL.scree,sstep(treeL,sn,h)*.6+n*.3);
+   else if(fd<.12){mix(COL.desert,COL.desert2,fbm(nx*1.7+9,ny*1.7));const b=c.clone();c.copy(b).lerp(COL.puna,sstep(2500,4500,h)*.6)}
+   else{mix(COL.meadow,COL.meadow2,n);if(h<350&&s<6&&a<45&&fd>.3){const f=hash(Math.floor(nx*9),Math.floor(ny*9));c.copy(f<.33?COL.farm1:f<.66?COL.farm2:COL.farm3)}else c.lerp(COL.forestF,fd*.7)}
+   if(river[k]&&wet>.3){c.lerp(COL.river,wet);y-=.12*river[k]}
+   cols[3*k]=c.r;cols[3*k+1]=c.g;cols[3*k+2]=c.b;
+   let p=0;if(!water[k]&&!river[k]&&s<42){p=fd*(1-sstep(treeL-250,treeL+100,h))*(1-sstep(30,42,s))*(.55+.45*fbm(nx*2+3,ny*2));if(h<350&&s<6&&a<45)p*=.15}prob[k]=p;
+  }else{
+   const R8=px[4*k],G8=px[4*k+1],B8=px[4*k+2],sum=R8+G8+B8+1,exg=(2*G8-R8-B8)/sum,lum=sum/765;
+   // bosque donde la imagen es verde y oscura (índice de verdor ExG), bajo el límite de nieves y en pendientes moderadas
+   prob[k]=(water[k]||h>snowL)?0:clamp((exg-.03)*6,0,1)*(1-sstep(.45,.6,lum))*(1-sstep(32,45,s))*.9;
+   c.setRGB(R8/255,G8/255,B8/255).convertSRGBToLinear().multiplyScalar(.8);tcol[3*k]=c.r;tcol[3*k+1]=c.g;tcol[3*k+2]=c.b;
+  }
+  pos.setY(k,y);
+ }
+ let mat;
+ if(sat){const tex=new T.CanvasTexture(D.sat);tex.encoding=T.sRGBEncoding;tex.anisotropy=r.renderer.capabilities.getMaxAnisotropy();mat=new T.MeshStandardMaterial({map:tex,roughness:.92})}
+ else{geo.setAttribute("color",new T.BufferAttribute(cols,3));mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.95})}
+ geo.computeVertexNormals();
+ const terr=new T.Mesh(geo,mat);terr.castShadow=terr.receiveShadow=true;r.group.add(terr);
+ if(water.some(w=>w===2)){const sea=new T.Mesh(new T.PlaneGeometry(SIZE,SIZE).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:0x2d6e9e,transparent:true,opacity:sat?.45:.82,roughness:.08,metalness:.2}));sea.position.y=yOf(0)+.08;sea.receiveShadow=true;r.group.add(sea)}
+ // paredes del bloque: corte geológico (satélite) o madera (maqueta)
+ const top=yOf(hmax),wm=sat?r.strata:r.wood,edges=[[...Array(G).keys()].map(i=>i),[...Array(G).keys()].map(j=>j*G+N),[...Array(G).keys()].map(i=>N*G+N-i),[...Array(G).keys()].map(j=>(N-j)*G)];
+ for(const e of edges){const Pp=[],U=[],I=[];e.forEach((k,m)=>{const x=pos.getX(k),z=pos.getZ(k),y=pos.getY(k);Pp.push(x,y,z,x,BASE,z);
+  if(sat)U.push(m/N*2,(y-BASE)/(top-BASE),m/N*2,0);else U.push(m/N*3,y/14,m/N*3,BASE/14);if(m<N){const b=2*m;I.push(b,b+1,b+2,b+1,b+3,b+2)}});
+  const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(Pp,3));g.setAttribute("uv",new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();
+  const w=new T.Mesh(g,wm);w.castShadow=w.receiveShadow=true;r.group.add(w)}
+ const pl=new T.Mesh(new T.BoxGeometry(SIZE+3,2,SIZE+3),r.wood);pl.position.y=BASE-1;pl.receiveShadow=pl.castShadow=true;r.group.add(pl);
+ // árboles instanciados
+ const pick=[],m4=new T.Matrix4(),qq=new T.Quaternion(),sc=new T.Vector3(),ps=new T.Vector3(),up=new T.Vector3(0,1,0);let tries=MAXT*4;
+ while(pick.length<MAXT&&tries--){const u=Math.random(),v=Math.random(),k=Math.round(v*N)*G+Math.round(u*N);if(Math.random()<prob[k])pick.push([u,v,k])}
+ forestFrac=pick.length/MAXT;
+ const smp=(u,v)=>{const x=u*N,y=v*N,i=Math.min(Math.floor(x),N-1),j=Math.min(Math.floor(y),N-1),fu=x-i,fv=y-j;return lerp(lerp(pos.getY(j*G+i),pos.getY(j*G+i+1),fu),lerp(pos.getY((j+1)*G+i),pos.getY((j+1)*G+i+1),fu),fv)};
+ const isCon=p=>hg[p[2]]>treeL-750||a>46||hash(p[0]*999,p[1]*999)<.35,con=pick.filter(isCon),brd=pick.filter(p=>!isCon(p)),tsc=sat?.6:1;
+ r.trees=[];
+ [[con,r.con,[0x1f4a2a,0x2e5e2f,0x3b6b34]],[brd,r.brd,[0x3f7a32,0x5a8f3a,0x2f6a2c,0x6f9a44]]].forEach(([arr,gg,pal])=>{if(!arr.length)return;
+  const im=new T.InstancedMesh(gg,r.treeMat,arr.length);im.castShadow=im.receiveShadow=true;
+  arr.forEach(([u,v,k],n)=>{const s=(.7+Math.random()*.7)*tsc;ps.set((u-.5)*SIZE,smp(u,v)-.05,(v-.5)*SIZE);qq.setFromAxisAngle(up,Math.random()*6.28);sc.set(s,s*(.85+Math.random()*.4),s);im.setMatrixAt(n,m4.compose(ps,qq,sc));
+   if(sat)c.setRGB(tcol[3*k]*.9,tcol[3*k+1]*1.05,tcol[3*k+2]*.85);else c.setHex(pal[(Math.random()*pal.length)|0]).offsetHSL(0,0,(Math.random()-.5)*.06).convertSRGBToLinear();im.setColorAt(n,c)});
+  im.visible=$("bBosque").getAttribute("aria-pressed")==="true";r.group.add(im);r.trees.push(im)});
+ $("dAlt").textContent=(D.p.c==="cum"?`Cota de referencia ${fmt(D.p.h)} m s.n.m. · `:"")+`Máx. en DEM ${fmt(hmax)} m · bloque ${D.blockKm.toFixed(1).replace(".",",")} km`+(sat?" · ortoimagen Esri":(D.sat?"":" · sin ortoimagen"));
+ $("dTex").textContent="Textura: "+(r.mode==="sat"?"satélite":"maqueta");
+ r.controls.target.set(0,yOf((hmin+hmax)/2)*.6,0);Sound.update();
+}
+async function openDio(p){
+ if(!R)R=initThree();setTime(curT);
+ $("mapv").style.display="none";$("dio").style.display="block";$("dName").textContent=p.n;$("dReg").textContent=`${CAT[p.c]} · Región de ${p.r}, Chile`;$("dAlt").textContent="";
+ const L=$("dload"),M=$("dmsg");L.style.display="grid";M.textContent="Preparando…";R.camera.position.copy(R.home);
+ try{const D=await fetchAll(p,t=>M.textContent=t);M.textContent="Modelando relieve, ríos y bosque…";await new Promise(r=>setTimeout(r,30));
+  DIO={hg:resample(D.h),mpp:D.mpp,lat:D.lat,sat:D.sat,blockKm:D.blockKm,p};build();L.style.display="none"}
+ catch(e){M.textContent="No se pudo descargar el DEM. Abre la página desde GitHub Pages o un servidor web con conexión a internet."}
+}
+$("dBack").onclick=()=>{Sound.stop();$("bSonido").setAttribute("aria-pressed",false);$("dio").style.display="none";$("mapv").style.display="block";map.resize()};
+$("bFicha").onclick=()=>{$("dBack").click();if(sel>=0)card.style.display="block"};
+$("dTex").onclick=()=>{if(!DIO)return;R.mode=R.mode==="sat"?"maq":"sat";build()};
+let exT=null;$("dEx").oninput=()=>{R.exag=+$("dEx").value;clearTimeout(exT);exT=setTimeout(()=>DIO&&build(),250)};
+
+const TIMES={
+ amanecer:{az:75,el:9,col:0xffb27a,i:1.7,sky:0xffd8bd,gr:0x3a2e3a,hi:.55,bg:"linear-gradient(#f2b48f,#f8dcc4 55%,#e9e3dc)",fog:0xf3d3bd},
+ mediodia:{az:5,el:68,col:0xfff6e6,i:2.1,sky:0xe0f0ff,gr:0x4a5a3a,hi:.75,bg:"linear-gradient(#a9d2f2,#e3f1fb)",fog:0xdcecf7},
+ tarde:{az:305,el:38,col:0xffe6bf,i:2,sky:0xf2efe6,gr:0x4d4a3a,hi:.7,bg:"linear-gradient(#e6e2da,#f4f0e8)",fog:0xefebe3},
+ atardecer:{az:282,el:6,col:0xff8d5e,i:1.8,sky:0xb894b6,gr:0x3a2a3a,hi:.55,bg:"linear-gradient(#5f6ea8,#a88cb2 45%,#f0b49a)",fog:0xc9a0ad},
+ noche:{az:200,el:42,col:0x9fb6ff,i:.55,sky:0x2a3a5c,gr:0x07080f,hi:.3,bg:"linear-gradient(#050a18,#13234a)",fog:0x0d1a36}};
+let NIGHT=false,curT="tarde";
+function setTime(k){curT=k;const t=TIMES[k];NIGHT=k==="noche";$("dio").style.background=t.bg;$("dio").classList.toggle("night",NIGHT);
+ document.querySelectorAll("#times button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===k));
+ if(!R)return;const az=t.az*Math.PI/180,el=t.el*Math.PI/180;
+ R.sun.position.set(Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)).multiplyScalar(180);R.sun.color.setHex(t.col);R.sun.intensity=t.i;
+ R.hemi.color.setHex(t.sky);R.hemi.groundColor.setHex(t.gr);R.hemi.intensity=t.hi;R.scene.fog=new THREE.Fog(t.fog,260,700);Sound.update()}
+$("times").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setTime(b.dataset.t)});
+const tog=(id,v)=>{const b=$(id),n=v??b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",n);return n};
+const fly=p=>{R.tw={a:R.camera.position.clone(),b:p.clone(),t0:performance.now(),d:1300}};
+$("bGirar").onclick=()=>{R.controls.autoRotate=tog("bGirar")};
+$("bVoltear").onclick=()=>{const o=R.camera.position.clone().sub(R.controls.target);o.x*=-1;o.z*=-1;fly(o.add(R.controls.target))};
+$("bPlanta").onclick=()=>{R.controls.autoRotate=tog("bGirar",false);fly(new THREE.Vector3(0,190,.01))};
+$("bInicio").onclick=()=>fly(R.home);
+$("bBosque").onclick=()=>{const v=tog("bBosque");R.trees.forEach(t=>t.visible=v)};
+$("bLuz").onclick=()=>{R.sun.castShadow=tog("bLuz")};
+$("bSonido").onclick=()=>{tog("bSonido")?Sound.start():Sound.stop()};
+
+// ---------- sonido ambiente sintetizado ----------
+const Sound=(()=>{let ctx=null,master,windG,waterG,timer=null,on=false;
+ function init(){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
+  const b=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}
+  const mk=(rate,type,f,qv)=>{const s=ctx.createBufferSource();s.buffer=b;s.loop=true;s.playbackRate.value=rate;const fl=ctx.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=qv;const g=ctx.createGain();g.gain.value=0;s.connect(fl).connect(g).connect(master);s.start();return g};
+  windG=mk(1,"lowpass",420,.7);waterG=mk(1.7,"bandpass",1400,.6)}
+ function tone(t,f0,f1,d,v,type="sine"){const o=ctx.createOscillator(),g=ctx.createGain(),p=ctx.createStereoPanner?ctx.createStereoPanner():null;o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.02,d/3));g.gain.exponentialRampToValueAtTime(.0001,t+d);if(p){p.pan.value=Math.random()*1.6-.8;o.connect(g).connect(p).connect(master)}else o.connect(g).connect(master);o.start(t);o.stop(t+d+.05)}
+ const DAY=[t=>{const n=8+(Math.random()*6|0);for(let i=0;i<n;i++)tone(t+i*.055,4300,4700,.04,.05)},t=>{tone(t,2100,2700,.32,.07);tone(t+.42,2700,1850,.38,.06)},
+  t=>{const n=3+(Math.random()*3|0);for(let i=0;i<n;i++)tone(t+i*.17,720,590,.13,.09,"triangle")},t=>{tone(t,6200,3400,.05,.04);tone(t+.12,6000,3500,.05,.035)}];
+ const NGT=[t=>{for(let r=0;r<4;r++)for(let i=0;i<3;i++)tone(t+r*.45+i*.035,4800,4700,.02,.02,"square")},t=>{tone(t,390,330,.45,.08);tone(t+.6,380,320,.5,.07)}];
+ function loop(){if(!on)return;const t=ctx.currentTime+.05,dens=.15+forestFrac*1.6;(NIGHT?NGT:DAY)[Math.random()*(NIGHT?2:4)|0](t);timer=setTimeout(loop,(NIGHT?1800:1100)/dens*(.4+Math.random()))}
+ function update(){if(!ctx)return;const T=ctx.currentTime;windG.gain.setTargetAtTime(.18+(1-forestFrac)*.35,T,.8);waterG.gain.setTargetAtTime(riverFrac*.12,T,.8)}
+ return{start(){if(!ctx)init();ctx.resume();on=true;master.gain.setTargetAtTime(.9,ctx.currentTime,.5);update();clearTimeout(timer);loop()},stop(){on=false;clearTimeout(timer);if(ctx)master.gain.setTargetAtTime(0,ctx.currentTime,.3)},update}})();
+
+}
+</script>
+</body>
+</html>
