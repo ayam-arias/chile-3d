@@ -40,7 +40,7 @@ FIRMS_FILES = {  # archivos públicos (sin clave), 7 días, Sudamérica
     "N21": "noaa-21-viirs-c2/csv/J2_VIIRS_C2_South_America_7d.csv",
 }
 FIRMS_API = {"N": "VIIRS_SNPP_NRT", "N20": "VIIRS_NOAA20_NRT", "N21": "VIIRS_NOAA21_NRT"}
-COOLR = "https://gis.earthdata.nasa.gov/gis05/rest/services/Landslides/COOLR_Reports_Points/FeatureServer"
+COOLR = "https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Points/FeatureServer"
 
 
 def get_json(url: str, params: dict | None = None, tries: int = 4) -> dict:

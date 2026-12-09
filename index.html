@@ -607,7 +607,7 @@ const pois=(lam,t)=>1-Math.exp(-lam*t);
 const slug=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const USGS="https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&orderby=time-asc";
 const NCEI="https://www.ngdc.noaa.gov/hazel/hazard-service/api/v1/tsunamis/";
-const COOLR="https://gis.earthdata.nasa.gov/gis05/rest/services/Landslides/COOLR_Reports_Points/FeatureServer";
+const COOLR="https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Points/FeatureServer";
 const BBX=[[-57,-16,-80,-64],[-29,-25,-111,-107]]; // [S,N,O,E] Chile continental e insular (Rapa Nui)
 const inBB=(la,lo)=>BBX.some(([s,n,w,e])=>la>=s&&la<=n&&lo>=w&&lo<=e);
 // Parámetros del modelo: radios de búsqueda (km), magnitud de completitud y años de inicio de cada catálogo
