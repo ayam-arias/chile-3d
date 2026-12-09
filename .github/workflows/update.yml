@@ -1,0 +1,46 @@
+name: Actualizar catálogos de amenazas
+
+on:
+  schedule:
+    - cron: "41 * * * *"   # cada hora: focos de calor NASA FIRMS
+    - cron: "17 9 * * 1"   # lunes 09:17 UTC: todos los catálogos
+  workflow_dispatch:
+    inputs:
+      solo:
+        description: "Catálogos a actualizar (vacío = todos): sismos tsunamis remociones incendios"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Descargar catálogos (USGS, NOAA NCEI, NASA COOLR y FIRMS)
+        env:
+          FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}   # opcional
+        run: |
+          if [ "${{ github.event.schedule }}" = "41 * * * *" ]; then ARGS="incendios";
+          else ARGS="${{ github.event.inputs.solo }}"; fi
+          python scripts/pipeline.py $ARGS
+      - name: Commit solo si hay cambios
+        run: |
+          git config user.name "geoian-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/*.json
+          if git diff --cached --quiet; then
+            echo "Sin cambios en los catálogos."
+          else
+            git commit -m "data: actualiza catálogos de amenazas ($(TZ=America/Santiago date +'%d-%m-%Y %H:%M'))"
+            git pull --rebase -q && git push
+          fi

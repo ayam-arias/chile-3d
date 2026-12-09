@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chile 3D · Atlas y maquetas · GeoIAN</title>
+<title>Chile 3D · Atlas, maquetas y amenazas · GeoIAN</title>
+<meta name="description" content="Chile en 3D: cumbres, paisajes y patrimonio, con módulo de gestión del riesgo de desastres (sismos, tsunamis, remociones en masa y aludes).">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M16 2a10 10 0 0 0-10 10c0 7.5 10 18 10 18s10-10.5 10-18A10 10 0 0 0 16 2z%22 fill=%22%2322d3ee%22/%3E%3Ccircle cx=%2216%22 cy=%2212%22 r=%224%22 fill=%22%23ff8a1f%22/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <style>
@@ -94,7 +96,39 @@ footer{padding:8px 16px;font-size:11px;color:var(--mut);border-top:1px solid var
 #lb .nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:64px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:26px;cursor:pointer}
 #lbp{left:8px}#lbn{right:8px}
 #lbx{position:absolute;top:8px;right:8px;width:48px;height:48px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:24px;cursor:pointer;border-radius:50%}
+/* ---------- AMENAZAS ---------- */
+:root{--rj:#ff4d5e;--nj:#ff9f43;--am:#ffd54a;--bl:#f3f6fb}
+.mini{font-size:12px;color:var(--mut)}
+.hzp{display:grid;gap:6px;padding-top:6px;border-top:1px dashed var(--line)}
+.hzt{font:800 12px Overpass,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+footer a{color:inherit}footer .disc{opacity:.8}
+.leg{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:1px solid rgba(0,0,0,.3)}
+.rk{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:13px}
+.rk h4{margin:0 0 4px;font-size:14px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.rk table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:6px 0}
+.rk th,.rk td{padding:3px 4px;text-align:right;border-bottom:1px solid var(--line);font-size:12px}
+.rk th:first-child,.rk td:first-child{text-align:left;white-space:normal}
+.rk td{white-space:nowrap}
+.rk th{color:var(--mut);font-weight:600}
+.lv{font:800 11px Overpass,system-ui,sans-serif;padding:2px 8px;border-radius:999px;color:#13242e;white-space:nowrap}
+.lv.l4{background:var(--rj);color:#fff}.lv.l3{background:var(--nj)}.lv.l2{background:var(--am)}.lv.l1{background:var(--bl);border:1px solid var(--line)}
+.rk svg{width:100%;height:auto;display:block}
+details.met{font-size:12px;color:var(--mut);margin-top:8px}details.met summary{cursor:pointer;font-weight:600;color:var(--ink)}
+details.met li{margin:3px 0}
+#hazb{bottom:120px}
+#hz{position:absolute;left:16px;top:120px;width:320px;max-height:calc(100% - 300px);overflow:auto;background:var(--pill);backdrop-filter:blur(10px);border-radius:12px;padding:12px 14px;font-size:13px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+#hz h3{margin:0 0 6px;font-size:15px}
+#hz .leg{margin:6px 0}
+#hz p{margin:6px 0}
+#hz .st{font-variant-numeric:tabular-nums}
+#hz input[type=range]{width:100%}
+#hz small{opacity:.75;display:block;line-height:1.35}
+.maplibregl-popup-content{font:13px/1.4 Overpass,sans-serif;color:#13242e;max-width:260px}
 @media(max-width:700px){
+ #hazb{bottom:112px}
+ #hz{top:auto;bottom:214px;left:8px;right:8px;width:auto;max-height:30%}
+ #dtop{bottom:162px!important}
  #panel{top:auto;left:0;right:0;bottom:0;width:auto;height:46%;border-radius:14px 14px 0 0;transition:height .3s}
  #panel.min{height:118px}
  #toggle{display:block;position:absolute;right:12px;top:12px}
@@ -130,9 +164,24 @@ footer{padding:8px 16px;font-size:11px;color:var(--mut);border-top:1px solid var
     <button class="btn ghost" id="base">Base: satélite</button>
     <button class="btn ghost" id="home">Chile</button>
    </div>
+   <div class="hzp">
+    <div class="row"><b class="hzt">Amenazas</b><span id="hzsrc" class="mini"></span></div>
+    <div class="chips" id="hzchips">
+     <button class="chip" data-h="sis" aria-pressed="false"><i class="dot" style="background:#ff4d5e"></i>Sismos</button>
+     <button class="chip" data-h="tsu" aria-pressed="false"><i class="dot" style="background:#2f8cff"></i>Tsunamis</button>
+     <button class="chip" data-h="rem" aria-pressed="false"><i class="dot" style="background:#b45309"></i>Remociones</button>
+     <button class="chip" data-h="fir" aria-pressed="false"><i class="dot" style="background:#ff3b1f"></i>Incendios FIRMS</button>
+     <button class="chip" data-h="vol" aria-pressed="false"><i class="dot" style="background:#7c3aed"></i>Volcanes SENAPRED</button>
+     <button class="chip" data-h="pe" aria-pressed="false"><i class="dot" style="background:#16a34a"></i>Puntos de encuentro</button>
+    </div>
+    <div class="row" id="mrow" hidden><label for="mmin">Sismos M ≥</label><input id="mmin" type="range" min="5" max="8.5" step="0.5" value="6.5"><output id="mminv">6,5</output></div>
+    <div id="hzleg" class="mini"></div>
+   </div>
   </div>
   <ul id="list"></ul>
-  <footer>DEM: AWS Terrain Tiles (SRTM 30 m). Imagen: Esri World Imagery. Textos e imágenes: Wikipedia y Wikimedia Commons (licencias libres, autoría en cada imagen). · <b>GeoIAN</b></footer>
+  <footer>DEM: AWS Terrain Tiles (SRTM 30 m). Imagen: Esri World Imagery. Textos e imágenes: Wikipedia y Wikimedia Commons. Amenazas: USGS ComCat, NOAA NCEI, NASA COOLR y FIRMS, SENAPRED (Visor Chile Preparado). <b>Modelo informativo: no reemplaza las cartas oficiales del SHOA, SERNAGEOMIN ni SENAPRED.</b><br>
+   <b>GeoIAN</b> · <a href="https://github.com/ayam-arias" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/in/ian-arias-carrasco/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://ayam-arias.github.io" target="_blank" rel="noopener">Portafolio</a><br>
+   <span class="disc">Paleta inspirada en fach.mil.cl; sitio personal sin vínculo oficial con la FACH.</span></footer>
  </aside>
  <article id="card" aria-live="polite"></article>
 </div>
@@ -147,11 +196,15 @@ footer{padding:8px 16px;font-size:11px;color:var(--mut);border-top:1px solid var
  </div>
  <div id="compass" aria-hidden="true"><i></i><b>N</b></div>
  <div id="dload"><div id="dmsg">Cargando…</div></div>
+ <nav class="bar" id="hazb" aria-label="Escenarios de amenaza">
+  <button data-z="none" aria-pressed="true">Sin amenaza</button><button data-z="lad">⛰ Laderas</button><button data-z="alu">〰 Aluviones</button><button data-z="ava">❄ Aludes</button><button data-z="tsu">🌊 Tsunami</button><button data-z="sis">◉ Sismicidad</button><button data-z="inc">🔥 Incendios</button><button data-z="snp">🏛 SENAPRED</button>
+ </nav>
+ <aside id="hz" aria-live="polite" hidden></aside>
  <nav class="bar" id="times" aria-label="Hora del día">
   <button data-t="amanecer">🌅 Amanecer</button><button data-t="mediodia">☀️ Mediodía</button><button data-t="tarde" aria-pressed="true">⛅ Tarde</button><button data-t="atardecer">🌇 Atardecer</button><button data-t="noche">🌙 Noche</button>
  </nav>
  <nav class="bar" id="tools" aria-label="Controles">
-  <button id="bGirar" aria-pressed="true">⟳ Girar</button><button id="bVoltear">⇅ Voltear</button><button id="bPlanta">◎ Planta</button><button id="bInicio">⌂ Inicio</button><button id="bBosque" aria-pressed="true">▲ Bosque</button><button id="bLuz" aria-pressed="true">◐ Sombras</button><button id="bSonido" aria-pressed="false">♪ Sonido</button><button id="bFicha">ⓘ Ficha</button>
+  <button id="bCaptura">📷 Captura</button><button id="bGirar" aria-pressed="true">⟳ Girar</button><button id="bVoltear">⇅ Voltear</button><button id="bPlanta">◎ Planta</button><button id="bInicio">⌂ Inicio</button><button id="bBosque" aria-pressed="true">▲ Bosque</button><button id="bLuz" aria-pressed="true">◐ Sombras</button><button id="bSonido" aria-pressed="false">♪ Sonido</button><button id="bFicha">ⓘ Ficha</button>
  </nav>
 </section>
 
@@ -309,6 +362,10 @@ async function go(i,dur){
  <p>${esc(p.d)}</p>
  <button class="btn go3d">⛰ Ver maqueta 3D con ortoimagen</button>
  <div class="wk"></div>
+ <h3>Gestión del riesgo de desastres</h3>
+ <p class="mini">Probabilidad de que la amenaza vuelva a ocurrir cerca de este hito (modelo de Poisson con catálogos históricos). Mide la amenaza, no el riesgo: este depende también de la exposición y la vulnerabilidad.</p>
+ <div id="rkbox"><div class="rk">Calculando con catálogos USGS, NOAA y NASA…</div></div>
+ <button class="btn ghost go3dr" style="width:100%">Ver escenarios de amenaza en 3D</button>
  <h3>Archivo de imágenes</h3>
  <div class="chips" style="margin-bottom:8px"><button class="chip" data-g="all" aria-pressed="true">Todas</button><button class="chip" data-g="old" aria-pressed="false">Históricas (antes de 1980)</button></div>
  <div class="gal"><span class="ghint" style="grid-column:1/-1">Buscando en Wikimedia Commons…</span></div><p class="ghint"></p>
@@ -316,6 +373,8 @@ async function go(i,dur){
  card.style.display="block";card.scrollTop=0;
  card.querySelector(".x").onclick=()=>{card.style.display="none"};
  card.querySelector(".go3d").onclick=()=>openDio(p);
+ card.querySelector(".go3dr").onclick=()=>{HZ3.want="auto";openDio(p)};
+ Riesgo.card(p,i);setHash(p);
  card.querySelector(".chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;galFilter=b.dataset.g;card.querySelectorAll("[data-g]").forEach(x=>x.setAttribute("aria-pressed",x===b));commons(p).then(drawGal)};
  card.querySelector(".gal").onclick=e=>{const b=e.target.closest("button[data-k]");if(b)lbShow(+b.dataset.k)};
  if(innerWidth<=700)$("panel").classList.add("min");
@@ -366,7 +425,7 @@ async function fetchAll(p,msg){
  for(let i=0;i<W*W;i++)h[i]=d[4*i]*256+d[4*i+1]+d[4*i+2]/256-32768;
  let sat=null;const SZ=Math.min(Z+(mobile?1:2),17),f=2**(SZ-Z);
  try{sat=await loadTiles((z,x,y)=>`${ESRI}World_Imagery/MapServer/tile/${z}/${y}/${x}`,SZ,w.x0*f,w.y0*f,W*f,fr=>msg(`Descargando ortoimagen… ${Math.round(fr*100)} %`))}catch(e){sat=null}
- return {h,mpp:w.mpp,lat:p.lat,sat:sat&&sat.cv,blockKm:W*w.mpp/1000}}
+ return {h,mpp:w.mpp,lat:p.lat,sat:sat&&sat.cv,blockKm:W*w.mpp/1000,Z,x0:w.x0,y0:w.y0}}
 function resample(h){const out=new Float32Array(G*G),s=(W-1)/N;
  for(let j=0;j<G;j++)for(let i=0;i<G;i++){const x=i*s,y=j*s,x0=Math.floor(x),y0=Math.floor(y),x1=Math.min(x0+1,W-1),y1=Math.min(y0+1,W-1),u=x-x0,v=y-y0;
   out[j*G+i]=lerp(lerp(h[y0*W+x0],h[y0*W+x1],u),lerp(h[y1*W+x0],h[y1*W+x1],u),v)}
@@ -396,7 +455,8 @@ function initThree(){
  addEventListener("resize",()=>{r.camera.aspect=innerWidth/innerHeight;r.camera.updateProjectionMatrix();r.renderer.setSize(innerWidth,innerHeight)});
  r.renderer.domElement.addEventListener("pointerdown",()=>{r.tw=null});
  const loop=now=>{requestAnimationFrame(loop);if($("dio").style.display!=="block")return;
-  if(r.tw){const k=clamp((now-r.tw.t0)/r.tw.d,0,1),e=k<.5?2*k*k:1-(-2*k+2)**2/2;r.camera.position.lerpVectors(r.tw.a,r.tw.b,e);if(k>=1)r.tw=null}
+  if(r.tw){const k=clamp((now-r.tw.t0)/r.tw.d,0,1),e=k<.5?2*k*k:1-(-2*k+2)**2/2;r.camera.position.lerpVectors(r.tw.a,r.tw.b,e);if(r.tw.ta)r.controls.target.lerpVectors(r.tw.ta,r.tw.tb,e);if(k>=1)r.tw=null}
+  if(r.onFrame)r.onFrame(now);
   r.controls.update();$("compass").style.transform=`rotate(${r.controls.getAzimuthalAngle()}rad)`;r.renderer.render(r.scene,r.camera)};
  requestAnimationFrame(loop);return r}
 
@@ -417,8 +477,8 @@ function build(){
  for(let j=2;j<N-1;j++)for(let i=2;i<N-1;i++){const k=j*G+i,h=hg[k];if(h<=1)continue;let mn=1e9,mx=-1e9;
   for(let dj=-2;dj<=2;dj++)for(let di=-2;di<=2;di++){const v=hg[(j+dj)*G+i+di];mn=Math.min(mn,v);mx=Math.max(mx,v)}if(mx-mn<1.2&&slope[k]<.5)water[k]=(a<30&&h>2000)?3:1}
  for(let k=0;k<G*G;k++)if(hg[k]<=1)water[k]=2;
- const ord=[...Array(G*G).keys()].sort((p,q)=>hg[q]-hg[p]),acc=new Float32Array(G*G).fill(1);
- for(const k of ord){const i=k%G,j=(k/G)|0;let b=-1,bd=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const ii=i+di,jj=j+dj;if(ii<0||jj<0||ii>N||jj>N)continue;const q2=jj*G+ii,dz=(hg[k]-hg[q2])/(di&&dj?1.414:1);if(dz>bd){bd=dz;b=q2}}if(b>=0)acc[b]+=acc[k]}
+ const ord=[...Array(G*G).keys()].sort((p,q)=>hg[q]-hg[p]),acc=new Float32Array(G*G).fill(1),dn=new Int32Array(G*G).fill(-1);
+ for(const k of ord){const i=k%G,j=(k/G)|0;let b=-1,bd=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const ii=i+di,jj=j+dj;if(ii<0||jj<0||ii>N||jj>N)continue;const q2=jj*G+ii,dz=(hg[k]-hg[q2])/(di&&dj?1.414:1);if(dz>bd){bd=dz;b=q2}}dn[k]=b;if(b>=0)acc[b]+=acc[k]}
  const thr=G*G*.0016,river=new Uint8Array(G*G);let nr=0;
  for(let k=0;k<G*G;k++)if(acc[k]>thr&&!water[k]&&hg[k]<snowL){river[k]=acc[k]>thr*10?2:1;nr++}
  riverFrac=wet*Math.min(1,nr/(G*G*.02));
@@ -473,13 +533,17 @@ function build(){
  $("dAlt").textContent=(D.p.c==="cum"?`Cota de referencia ${fmt(D.p.h)} m s.n.m. · `:"")+`Máx. en DEM ${fmt(hmax)} m · bloque ${D.blockKm.toFixed(1).replace(".",",")} km`+(sat?" · ortoimagen Esri":(D.sat?"":" · sin ortoimagen"));
  $("dTex").textContent="Textura: "+(r.mode==="sat"?"satélite":"maqueta");
  r.controls.target.set(0,yOf((hmin+hmax)/2)*.6,0);Sound.update();
+ // datos de análisis para el módulo de amenazas (escenarios 3D)
+ DIO.an={hg,slope,acc,dn,water,prob,snowL,cell,geo,yOf,hmin,hmax,top,mPU};
+ HZ3.onBuild();
 }
 async function openDio(p){
  if(!R)R=initThree();setTime(curT);
+ stopTour();map.stop(); // detiene el vuelo de cámara antes de ocultar el mapa (evita error interno de MapLibre)
  $("mapv").style.display="none";$("dio").style.display="block";$("dName").textContent=p.n;$("dReg").textContent=`${CAT[p.c]} · Región de ${p.r}, Chile`;$("dAlt").textContent="";
- const L=$("dload"),M=$("dmsg");L.style.display="grid";M.textContent="Preparando…";R.camera.position.copy(R.home);
+ const L=$("dload"),M=$("dmsg");L.style.display="grid";M.textContent="Preparando…";R.camera.position.copy(R.home);HZ3.reset(p);
  try{const D=await fetchAll(p,t=>M.textContent=t);M.textContent="Modelando relieve, ríos y bosque…";await new Promise(r=>setTimeout(r,30));
-  DIO={hg:resample(D.h),mpp:D.mpp,lat:D.lat,sat:D.sat,blockKm:D.blockKm,p};build();L.style.display="none"}
+  DIO={hg:resample(D.h),mpp:D.mpp,lat:D.lat,sat:D.sat,blockKm:D.blockKm,Z:D.Z,x0:D.x0,y0:D.y0,p};build();L.style.display="none"}
  catch(e){M.textContent="No se pudo descargar el DEM. Abre la página desde GitHub Pages o un servidor web con conexión a internet."}
 }
 $("dBack").onclick=()=>{Sound.stop();$("bSonido").setAttribute("aria-pressed",false);$("dio").style.display="none";$("mapv").style.display="block";map.resize()};
@@ -524,6 +588,397 @@ const Sound=(()=>{let ctx=null,master,windG,waterG,timer=null,on=false;
  function loop(){if(!on)return;const t=ctx.currentTime+.05,dens=.15+forestFrac*1.6;(NIGHT?NGT:DAY)[Math.random()*(NIGHT?2:4)|0](t);timer=setTimeout(loop,(NIGHT?1800:1100)/dens*(.4+Math.random()))}
  function update(){if(!ctx)return;const T=ctx.currentTime;windG.gain.setTargetAtTime(.18+(1-forestFrac)*.35,T,.8);waterG.gain.setTargetAtTime(riverFrac*.12,T,.8)}
  return{start(){if(!ctx)init();ctx.resume();on=true;master.gain.setTargetAtTime(.9,ctx.currentTime,.5);update();clearTimeout(timer);loop()},stop(){on=false;clearTimeout(timer);if(ctx)master.gain.setTargetAtTime(0,ctx.currentTime,.3)},update}})();
+
+
+// =====================================================================
+// MÓDULO · GESTIÓN DEL RIESGO DE DESASTRES (GeoIAN)
+// Cascada de datos: data/*.json del repositorio (pipeline) → API en vivo → aviso
+// =====================================================================
+const NOW=(d=>d.getUTCFullYear()+(d.getUTCMonth()+(d.getUTCDate()-1)/31)/12)(new Date());
+const decY=t=>{if(t==null||t==="")return null;const d=new Date(t);return isNaN(d)?null:d.getUTCFullYear()+(d.getUTCMonth()+(d.getUTCDate()-1)/31)/12};
+const hav=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(Math.min(1,x)))};
+async function getJSON(u,ms=25000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(t)}}
+const nf=(x,d=1)=>Number(x).toLocaleString("es-CL",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=p=>p==null?"—":p<.001?"&lt; 0,1 %":p>=.995?"&gt; 99 %":nf(p*100,p<.1?1:0)+" %";
+const per=l=>!l?"—":1/l<1?"&lt; 1 año":1/l>=1e4?"&gt; 10.000 años":fmt(1/l)+" años";
+const lvl=p=>p>=.63?[4,"Muy alta"]:p>=.3?[3,"Alta"]:p>=.1?[2,"Media"]:[1,"Baja"];
+const badge=(p,pre="")=>{const[l,t]=lvl(p);return `<span class="lv l${l}">${pre}${t}</span>`};
+const pois=(lam,t)=>1-Math.exp(-lam*t);
+const slug=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const USGS="https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&orderby=time-asc";
+const NCEI="https://www.ngdc.noaa.gov/hazel/hazard-service/api/v1/tsunamis/";
+const COOLR="https://gis.earthdata.nasa.gov/gis05/rest/services/Landslides/COOLR_Reports_Points/FeatureServer";
+const BBX=[[-57,-16,-80,-64],[-29,-25,-111,-107]]; // [S,N,O,E] Chile continental e insular (Rapa Nui)
+const inBB=(la,lo)=>BBX.some(([s,n,w,e])=>la>=s&&la<=n&&lo>=w&&lo<=e);
+// Parámetros del modelo: radios de búsqueda (km), magnitud de completitud y años de inicio de cada catálogo
+const PAR={rS:300,r3d:150,rT:50,rR:50,Mc:5,t0S:1973,t0T:1900,t0R:2007};
+const usgsRows=j=>(j.features||[]).filter(f=>f.properties&&f.properties.mag!=null&&f.geometry).map(f=>[decY(f.properties.time),f.geometry.coordinates[1],f.geometry.coordinates[0],f.geometry.coordinates[2]??0,+f.properties.mag,f.properties.place||""]);
+const DS={},SRC={},RES={};
+const once=(k,fn)=>DS[k]||(DS[k]=fn().catch(e=>{delete DS[k];throw e}));
+
+// ---------- Sismos · USGS ComCat ----------
+// filas: [año decimal, lat, lon, profundidad km, magnitud, lugar]
+const loadSis=()=>once("sis",async()=>{
+ try{const j=await getJSON("data/sismos.json",10000);SRC.sis="repositorio · "+j.generado;return{q:j.q,g:j.grandes,full:true}}catch(e){}
+ const b="&minlatitude=-57&maxlatitude=-16&minlongitude=-80&maxlongitude=-64";
+ const[a,g]=await Promise.all([getJSON(USGS+b+"&minmagnitude=6&starttime=1973-01-01"),getJSON(USGS+b+"&minmagnitude=7&starttime=1900-01-01")]);
+ SRC.sis="API USGS en vivo";return{q:usgsRows(a),g:usgsRows(g),full:false}});
+const sisHito=p=>once("sh"+p.n,async()=>{let S=null;try{S=await loadSis()}catch(e){}
+ const near=r=>hav(p.lat,p.lon,r[1],r[2])<=PAR.rS;
+ if(S&&S.full&&inBB(p.lat,p.lon))return{q:S.q.filter(near),g:S.g.filter(near),src:SRC.sis};
+ const c=`&latitude=${p.lat}&longitude=${p.lon}&maxradiuskm=${PAR.rS}`;
+ const[a,b]=await Promise.all([getJSON(USGS+c+`&minmagnitude=${PAR.Mc}&starttime=${PAR.t0S}-01-01`),getJSON(USGS+c+"&minmagnitude=7&starttime=1900-01-01")]);
+ return{q:usgsRows(a),g:usgsRows(b),src:"API USGS en vivo"}});
+
+// Desagrupamiento de réplicas, ventanas espacio-temporales de Gardner y Knopoff (1974)
+function declus(ev){const e=[...ev].sort((a,b)=>a[0]-b[0]),n=e.length,dep=new Uint8Array(n),ord=[...e.keys()].sort((a,b)=>e[b][4]-e[a][4]);
+ for(const i of ord){if(dep[i])continue;const M=e[i][4],d=10**(0.1238*M+0.983),t=(M>=6.5?10**(0.032*M+2.7389):10**(0.5409*M-0.547))/365.25;
+  for(let j=i+1;j<n&&e[j][0]-e[i][0]<=t;j++)if(!dep[j]&&e[j][4]<=M&&hav(e[i][1],e[i][2],e[j][1],e[j][2])<=d)dep[j]=1}
+ return e.filter((_,i)=>!dep[i])}
+// Gutenberg-Richter: b por máxima verosimilitud (Aki, 1965) con corrección de Utsu (1965) para magnitudes redondeadas a 0,1
+function grFit(m,Mc,T){const x=m.filter(v=>v>=Mc-1e-9),N=x.length;if(N<15)return{N};
+ const mean=x.reduce((a,b)=>a+b,0)/N,b=Math.LOG10E/(mean-(Mc-.05));return{N,b,sb:b/Math.sqrt(N),r:N/T,lam:M=>N/T*10**(-b*(M-Mc))}}
+const SUP={"-3":"⁻³","-2":"⁻²","-1":"⁻¹","0":"⁰","1":"¹","2":"²"};
+function grSVG(cum,fit,obs){const W=320,H=176,L=36,B=30,y0=2,y1=-3.5,X=M=>L+(M-5)/(9.6-5)*(W-L-8),Y=v=>8+(y0-Math.log10(v))/(y0-y1)*(H-B-8);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Relación de Gutenberg-Richter: tasa anual acumulada por magnitud">`;
+ for(let e=-3;e<=2;e++)s+=`<line x1="${L}" x2="${W-8}" y1="${Y(10**e)}" y2="${Y(10**e)}" stroke="currentColor" opacity=".13"/><text x="${L-4}" y="${Y(10**e)+3}" font-size="9" text-anchor="end" fill="currentColor" opacity=".7">10${SUP[e]}</text>`;
+ for(let M=5;M<=9.5;M+=.5)s+=`<text x="${X(M)}" y="${H-B+12}" font-size="9" text-anchor="middle" fill="currentColor" opacity=".7">${nf(M,1)}</text>`;
+ s+=`<text x="${(W+L)/2}" y="${H-3}" font-size="9" text-anchor="middle" fill="currentColor" opacity=".8">Magnitud M · eje Y: sismos por año con magnitud ≥ M</text>`;
+ if(fit.lam){const a=PAR.Mc,b=Math.min(9.5,a+(Math.log10(fit.r)-y1)/fit.b);s+=`<line x1="${X(a)}" y1="${Y(fit.lam(a))}" x2="${X(b)}" y2="${Y(fit.lam(b))}" stroke="#19b5c9" stroke-width="2"/>`}
+ for(const[M,v]of cum)if(v>0)s+=`<circle cx="${X(M)}" cy="${Y(v)}" r="2.2" fill="currentColor" opacity=".75"/>`;
+ for(const[M,v]of obs)if(v>0)s+=`<rect x="${X(M)-3}" y="${Y(v)-3}" width="6" height="6" fill="#ff4d5e"/>`;
+ return s+`</svg><div class="leg mini"><span><i style="background:currentColor"></i>Observado 1973–hoy (M ≥ 5)</span><span><i style="background:#ff4d5e;border-radius:0"></i>Observado 1900–hoy (M ≥ 7)</span><span><i style="background:#19b5c9"></i>Ajuste Gutenberg-Richter</span></div>`}
+function sisHTML(c){const T=NOW-PAR.t0S,raw=c.q.filter(r=>r[0]>=PAR.t0S&&r[4]>=PAR.Mc-1e-9),dq=declus(raw),fit=grFit(dq.map(r=>r[4]),PAR.Mc,T);
+ const dg=declus(c.g.filter(r=>r[4]>=7)),Tg=NOW-1900,ob=M=>dg.filter(r=>r[4]>=M-1e-9).length/Tg;
+ const big=[...c.g,...c.q].sort((a,b)=>b[4]-a[4])[0];
+ const bigTxt=big?`<p class="mini">Mayor sismo registrado a menos de ${PAR.rS} km: <b>M ${nf(big[4],1)}</b> (${Math.floor(big[0])}) · ${esc(big[5])}.</p>`:"";
+ const head=`<h4>Sismos (radio ${PAR.rS} km)`;
+ if(!fit.b)return `${head} <span class="lv l1">Datos insuficientes</span></h4><p>Solo ${fit.N} sismos independientes M ≥ ${nf(PAR.Mc,1)} desde ${PAR.t0S}: la muestra no permite ajustar la ley de Gutenberg-Richter.</p>${bigTxt}<p class="mini">Fuente: ${esc(c.src)}.</p>`;
+ const row=(lab,l)=>`<tr><td>${lab}</td><td>${l?nf(l,l<.1?3:2):"—"}</td><td>${per(l)}</td><td>${l?pct(pois(l,10)):"—"}</td><td>${l?pct(pois(l,50)):"—"}</td></tr>`;
+ const cum=[];for(let M=PAR.Mc;M<=9.5;M=Math.round((M+.1)*10)/10){const n=dq.filter(r=>r[4]>=M-1e-9).length;if(!n)break;cum.push([M,n/T])}
+ const obs=[7,7.5,8,8.5,9].map(M=>[M,ob(M)]);
+ const p7=pois(fit.lam(7),50),flag=fit.b<.6||fit.b>1.6?`<p class="mini">⚠ b = ${nf(fit.b,2)} está fuera del rango típico (0,8–1,2): interpretar con cautela.</p>`:"";
+ return `${head} ${badge(p7,"M≥7 en 50 años: ")}</h4>
+ <table><thead><tr><th>Evento</th><th>Tasa/año</th><th>Retorno</th><th>P 10 años</th><th>P 50 años</th></tr></thead><tbody>
+ ${row("M ≥ 6 · modelo GR",fit.lam(6))}${row("M ≥ 7 · modelo GR",fit.lam(7))}${row("M ≥ 7 · observado 1900–hoy",ob(7))}${row("M ≥ 8 · modelo GR",fit.lam(8))}${row("M ≥ 8 · observado 1900–hoy",ob(8))}</tbody></table>
+ ${grSVG(cum,fit,obs)}
+ <p class="mini">b = ${nf(fit.b,2)} ± ${nf(fit.sb,2)} · ${fmt(raw.length)} sismos M ≥ ${nf(PAR.Mc,1)} (${PAR.t0S}–hoy), ${fmt(fit.N)} tras retirar réplicas · tasa M ≥ 5: ${nf(fit.r,1)}/año.</p>${flag}${bigTxt}
+ <p class="mini">Fuente: ${esc(c.src)}. El modelo GR extrapola a M ≥ 8 sin magnitud máxima; contrástalo con la tasa observada desde 1900.</p>`}
+
+// ---------- Tsunamis · NOAA NCEI ----------
+// run-up: [idEvento, año, lat, lon, altura m, lugar, dudoso 0/1, M fuente, validez fuente]
+const nceiEv=e=>({id:e.id,y:e.year,lat:e.latitude,lon:e.longitude,mag:e.eqMagnitude??null,h:e.maxWaterHeight??null,lugar:e.locationName||"",muertes:e.deathsTotal??e.deaths??null,val:e.eventValidity??null});
+const nceiRu=r=>r.latitude==null||r.runupHt==null?null:[r.tsunamiEventId,r.year,r.latitude,r.longitude,r.runupHt,r.locationName||"",r.doubtful==="Y"?1:0,r.sourceEqMagnitude??null,r.sourceEventValidity??null];
+const loadTsu=()=>once("tsu",async()=>{
+ try{const j=await getJSON("data/tsunamis.json",10000);SRC.tsu="repositorio · "+j.generado;return{ev:j.eventos,ru:j.runups}}catch(e){}
+ const q="runups?country=CHILE&minYear=1900&minRunupHt=0.5&page=";
+ const[ev,p1]=await Promise.all([getJSON(NCEI+"events?country=CHILE&minYear=1900"),getJSON(NCEI+q+1)]),pages=[p1],tp=Math.min(p1.totalPages||1,40);
+ if(tp>1)pages.push(...await Promise.all(Array.from({length:tp-1},(_,i)=>getJSON(NCEI+q+(i+2)))));
+ SRC.tsu="API NOAA NCEI en vivo";return{ev:(ev.items||[]).map(nceiEv),ru:pages.flatMap(x=>x.items||[]).map(nceiRu).filter(Boolean)}});
+async function tsuHito(p){const D=await loadTsu();
+ const ru=D.ru.filter(r=>!r[6]&&r[1]>=PAR.t0T&&(r[8]==null||r[8]>=3)&&hav(p.lat,p.lon,r[2],r[3])<=PAR.rT),ev=new Map();
+ for(const r of ru){const o=ev.get(r[0]);if(!o||r[4]>o[4])ev.set(r[0],r)}
+ const best=[...ev.values()].sort((a,b)=>b[4]-a[4]),T=NOW-PAR.t0T,n1=best.filter(r=>r[4]>=1).length,n5=best.filter(r=>r[4]>=5).length;
+ return{n:ru.length,best,n1,n5,l1:n1/T,l5:n5/T,T,src:SRC.tsu}}
+function tsuHTML(c){const head=`<h4>Tsunamis (radio ${PAR.rT} km)`;
+ if(!c.n1)return `${head} <span class="lv l1">Sin registro</span></h4><p>Sin run-up ≥ 1 m registrado a menos de ${PAR.rT} km desde ${PAR.t0T}: sitio interior o costa sin observaciones.</p><p class="mini">Fuente: ${esc(c.src)}.</p>`;
+ const row=(lab,n,l)=>`<tr><td>${lab}</td><td>${n}</td><td>${per(l)}</td><td>${l?pct(pois(l,10)):"—"}</td><td>${l?pct(pois(l,50)):"—"}</td></tr>`;
+ const top=c.best.slice(0,4).map(r=>`<li>${r[1]} · <b>${nf(r[4],1)} m</b> en ${esc(r[5])}${r[7]?` (sismo fuente M ${nf(r[7],1)})`:""}</li>`).join("");
+ return `${head} ${badge(pois(c.l1,50),"Ola ≥ 1 m en 50 años: ")}</h4>
+ <table><thead><tr><th>Run-up</th><th>Eventos</th><th>Retorno</th><th>P 10 años</th><th>P 50 años</th></tr></thead><tbody>${row("≥ 1 m",c.n1,c.l1)}${row("≥ 5 m",c.n5,c.l5)}</tbody></table>
+ <p class="mini">Mayores alturas registradas cerca del hito:</p><ul class="mini" style="margin:2px 0 0;padding-left:18px">${top}</ul>
+ <p class="mini">Eventos distintos con validez probable o definitiva, ${PAR.t0T}–hoy. Fuente: ${esc(c.src)}. Para planificar, usa la Carta de Inundación por Tsunami (CITSU) del SHOA.</p>`}
+
+// ---------- Remociones en masa · NASA COOLR / Global Landslide Catalog ----------
+// fila: [año decimal, lat, lon, categoría, detonante, víctimas, título]
+const pick=(o,ks)=>{for(const k of ks)if(o[k]!=null&&o[k]!=="")return o[k];return null};
+const coolrRow=f=>{if(!f.geometry||!f.geometry.coordinates)return null;const P=f.properties||{},c=f.geometry.coordinates,d=pick(P,["event_date","ev_date","date"]);
+ return[decY(typeof d==="string"&&/^\d+$/.test(d)?+d:d),c[1],c[0],pick(P,["landslide_category","ls_cat"])||"",pick(P,["landslide_trigger","ls_trigger"])||"",pick(P,["fatality_count","fatalities"]),pick(P,["event_title","location_description"])||""]};
+const loadRem=()=>once("rem",async()=>{
+ try{const j=await getJSON("data/remociones.json",10000);SRC.rem="repositorio · "+j.generado;return j.items}catch(e){}
+ const meta=await getJSON(COOLR+"?f=json"),id=((meta.layers||[])[0]||{}).id??0,out=[];
+ for(let off=0;off<10000;off+=2000){const j=await getJSON(`${COOLR}/${id}/query?where=1%3D1&geometry=-80,-57,-64,-16&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&outSR=4326&f=geojson&resultOffset=${off}&resultRecordCount=2000`);
+  const f=j.features||[];out.push(...f.map(coolrRow).filter(Boolean));if(f.length<2000)break}
+ SRC.rem="API NASA COOLR en vivo";return out});
+async function remHito(p){const it=(await loadRem()).filter(r=>r[0]!=null&&r[0]>=PAR.t0R&&hav(p.lat,p.lon,r[1],r[2])<=PAR.rR),T=NOW-PAR.t0R;return{it,T,l:it.length/T,src:SRC.rem}}
+function remHTML(c){const head=`<h4>Remociones en masa (radio ${PAR.rR} km)`;
+ if(!c.it.length)return `${head} <span class="lv l1">Sin reportes</span></h4><p>Sin reportes en el catálogo desde ${PAR.t0R}. El catálogo se basa en noticias y subregistra zonas remotas: revisa la maqueta 3D (laderas, aluviones y aludes).</p><p class="mini">Fuente: ${esc(c.src)}.</p>`;
+ const cats={};for(const r of c.it){const k=String(r[3]||"sin clasificar").replace(/_/g," ");cats[k]=(cats[k]||0)+1}
+ const fat=c.it.reduce((a,r)=>a+(+r[5]||0),0);
+ return `${head} ${badge(pois(c.l,10),"En 10 años: ")}</h4>
+ <p>${c.it.length} eventos reportados desde ${PAR.t0R} (${nf(c.l,2)}/año) · retorno medio ${per(c.l)} · P(≥ 1 evento en 1 año) = ${pct(pois(c.l,1))} · en 10 años = ${pct(pois(c.l,10))}.</p>
+ <p class="mini">Tipos: ${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${esc(k)} (${v})`).join(", ")}${fat?` · víctimas fatales reportadas: ${fat}`:""}.</p>
+ <p class="mini">Fuente: ${esc(c.src)} (catálogo basado en reportes; subregistra eventos remotos). Referencia oficial: SERNAGEOMIN.</p>`}
+
+const METODO=`<details class="met"><summary>Metodología y fuentes</summary><ol>
+ <li><b>Amenaza, no riesgo.</b> Se estima la probabilidad de ocurrencia; el riesgo combina amenaza, exposición, vulnerabilidad y capacidad (UNDRR, 2017).</li>
+ <li><b>Probabilidad.</b> Proceso de Poisson: P = 1 − e<sup>−λt</sup>, con λ = eventos/año y t = 10 o 50 años. Para la subducción chilena este supuesto fue validado por Poulos et al. (2019).</li>
+ <li><b>Sismos.</b> USGS ComCat, radio 300 km, M ≥ 5,0 desde 1973. Réplicas retiradas con Gardner y Knopoff (1974); valor b por máxima verosimilitud (Aki, 1965; Utsu, 1965); tasas de Gutenberg-Richter contrastadas con la tasa observada de M ≥ 7 desde 1900.</li>
+ <li><b>Tsunamis.</b> NOAA NCEI Global Historical Tsunami Database: eventos distintos con run-up ≥ 1 m a menos de 50 km desde 1900.</li>
+ <li><b>Remociones.</b> NASA COOLR / Global Landslide Catalog desde 2007, radio 50 km (Kirschbaum et al., 2010).</li>
+ <li><b>SENAPRED.</b> Capas públicas oficiales del Visor Chile Preparado (2024): áreas de evacuación y puntos de encuentro por tsunami, peligro volcánico, volcanes activos y recurrencia de incendios forestales. Se consultan en vivo en la ubicación del hito.</li>
+ <li><b>Incendios.</b> NASA FIRMS, focos de calor VIIRS de 375 m (S-NPP, NOAA-20 y NOAA-21) de los últimos 7 días, actualizados cada hora por GitHub Actions (Schroeder et al., 2014).</li>
+ <li><b>Niveles.</b> Muy alta ≥ 63 % (λt ≥ 1), alta 30–63 %, media 10–30 %, baja &lt; 10 %.</li>
+ <li><b>Uso responsable.</b> Es un modelo de divulgación. Las fuentes oficiales son el SHOA (CITSU), SERNAGEOMIN, el CSN y SENAPRED.</li></ol></details>`;
+
+const Riesgo={card(p,i){const box=()=>sel===i?card.querySelector("#rkbox"):null,b0=box();if(!b0)return;b0.innerHTML="";
+ const put=(id,h)=>{const b=box();if(!b)return;let d=b.querySelector("#"+id);if(!d){d=document.createElement("div");d.className="rk";d.id=id;b.appendChild(d)}d.innerHTML=h};
+ put("rkO","<h4>SENAPRED · información oficial</h4>Consultando el Visor Chile Preparado…");put("rkS","<h4>Sismos</h4>Consultando USGS ComCat…");put("rkT","<h4>Tsunamis</h4>Consultando NOAA NCEI…");put("rkR","<h4>Remociones en masa</h4>Consultando NASA COOLR…");put("rkF","<h4>Focos de calor · NASA FIRMS</h4>Cargando…");
+ const m=document.createElement("div");m.innerHTML=METODO;b0.appendChild(m);
+ const fail=(id,t,s)=>put(id,`<h4>${t}</h4>No se pudo consultar ${s} (sin datos en el repositorio y la API no respondió). Reintenta más tarde.`);
+ sisHito(p).then(c=>{RES[p.n]={...RES[p.n],sis:c};put("rkS",sisHTML(c))}).catch(()=>fail("rkS","Sismos","USGS ComCat"));
+ tsuHito(p).then(c=>{RES[p.n]={...RES[p.n],tsu:c};put("rkT",tsuHTML(c))}).catch(()=>fail("rkT","Tsunamis","NOAA NCEI"));
+ remHito(p).then(c=>put("rkR",remHTML(c))).catch(()=>fail("rkR","Remociones en masa","NASA COOLR"));
+ snpHito(p).then(c=>put("rkO",snpHTML(p,c))).catch(()=>fail("rkO","SENAPRED · información oficial","el Visor Chile Preparado"));
+ firHito(p).then(c=>put("rkF",firHTML(c))).catch(()=>put("rkF","<h4>Focos de calor · NASA FIRMS</h4><p>Los focos de calor aparecerán cuando el workflow de GitHub Actions genere <code>data/incendios.json</code> (se actualiza cada hora).</p>"))}};
+
+// ---------- Capas de amenaza en el mapa ----------
+let mapReady=false;map.on("load",()=>{mapReady=true});
+const HZM={on:{sis:false,tsu:false,rem:false}};
+const LAY={
+ sis:{id:"hz-sis",type:"circle",source:"hz-sis",filter:[">=",["get","m"],6.5],paint:{"circle-radius":["interpolate",["linear"],["get","m"],5,2,6,3.5,7,6,8,10,9.5,17],"circle-color":["step",["get","d"],"#ff4d5e",70,"#ff9f43",150,"#ffd54a",300,"#f3f6fb"],"circle-opacity":.82,"circle-stroke-color":"#13242e","circle-stroke-width":.6}},
+ tsu:{id:"hz-tsu",type:"circle",source:"hz-tsu",paint:{"circle-radius":["interpolate",["linear"],["get","h"],.5,2.5,5,5,15,9,30,13],"circle-color":["step",["get","h"],"#9ecbff",1,"#5aa7ff",5,"#2f6fff",10,"#1e3fbf"],"circle-opacity":.88,"circle-stroke-color":"#fff","circle-stroke-width":.6}},
+ rem:{id:"hz-rem",type:"circle",source:"hz-rem",paint:{"circle-radius":["case",[">",["coalesce",["get","f"],0],0],6,4],"circle-color":"#b45309","circle-opacity":.88,"circle-stroke-color":"#fff","circle-stroke-width":.8}}};
+const fc=f=>({type:"FeatureCollection",features:f});
+const pt=(lon,lat,pr)=>({type:"Feature",geometry:{type:"Point",coordinates:[lon,lat]},properties:pr});
+const FC={
+ sis:async()=>{const S=await loadSis();return fc([...S.q,...S.g.filter(r=>r[0]<PAR.t0S)].map(r=>pt(r[2],r[1],{m:r[4],d:r[3],y:Math.floor(r[0]),pl:r[5]})))},
+ tsu:async()=>{const D=await loadTsu();return fc(D.ru.filter(r=>!r[6]).map(r=>pt(r[3],r[2],{h:r[4],y:r[1],pl:r[5],M:r[7]})))},
+ rem:async()=>fc((await loadRem()).map(r=>pt(r[2],r[1],{y:r[0]?Math.floor(r[0]):"",c:String(r[3]||"").replace(/_/g," "),t:String(r[4]||"").replace(/_/g," "),f:+r[5]||0,n:r[6]})))};
+const POP={
+ sis:p=>`<b>M ${nf(p.m,1)}</b> · ${p.y}<br>Profundidad ${fmt(p.d)} km<br>${esc(p.pl)}<br><small>USGS ComCat</small>`,
+ tsu:p=>`<b>Run-up ${nf(p.h,1)} m</b> · ${p.y}<br>${esc(p.pl)}${p.M&&p.M!=="null"?`<br>Sismo fuente M ${nf(p.M,1)}`:""}<br><small>NOAA NCEI</small>`,
+ rem:p=>`<b>${esc(p.n||"Remoción en masa")}</b><br>${p.y} · ${esc(p.c)}${p.t?" · detonante: "+esc(p.t):""}${p.f?`<br>Víctimas fatales: ${p.f}`:""}<br><small>NASA COOLR</small>`};
+const LEG={
+ sis:`<div class="leg"><b>Sismos</b> profundidad: <span><i style="background:#ff4d5e"></i>&lt; 70 km</span><span><i style="background:#ff9f43"></i>70–150</span><span><i style="background:#ffd54a"></i>150–300</span><span><i style="background:#f3f6fb"></i>&gt; 300</span></div>`,
+ tsu:`<div class="leg"><b>Run-up</b>: <span><i style="background:#9ecbff"></i>&lt; 1 m</span><span><i style="background:#5aa7ff"></i>1–5</span><span><i style="background:#2f6fff"></i>5–10</span><span><i style="background:#1e3fbf"></i>&gt; 10 m</span></div>`,
+ rem:`<div class="leg"><b>Remociones</b>: <span><i style="background:#b45309"></i>reporte (mayor si hubo víctimas)</span></div>`};
+function hzLegend(){const k=Object.keys(HZM.on).filter(k=>HZM.on[k]);$("mrow").hidden=!HZM.on.sis;
+ $("hzleg").innerHTML=k.map(x=>LEG[x]+(SRC[x]?`<div>Fuente: ${esc(SRC[x])}</div>`:"")).join("")||"Activa una capa para ver eventos históricos. Haz clic en un punto para ver su detalle."}
+async function hzMap(k,on,btn){HZM.on[k]=on;const id="hz-"+k;
+ if(!on){if(map.getLayer(id))map.setLayoutProperty(id,"visibility","none");hzLegend();return}
+ if(!mapReady)await new Promise(r=>map.once("load",r));
+ if(!map.getSource(id)){$("hzleg").textContent="Cargando catálogo…";let data;
+  try{data=await FC[k]()}catch(e){HZM.on[k]=false;btn.setAttribute("aria-pressed",false);hzLegend();$("hzleg").insertAdjacentHTML("afterbegin",`<div>No se pudo cargar la capa (${esc(e.message||"sin conexión")}).</div>`);return}
+  if(map.getSource(id))return;map.addSource(id,{type:"geojson",data});map.addLayer(LAY[k]);
+  if(k==="sis")map.setFilter(id,[">=",["get","m"],+$("mmin").value]);
+  map.on("click",id,e=>{const f=e.features[0];new maplibregl.Popup({closeButton:true}).setLngLat(f.geometry.coordinates).setHTML(POP[k](f.properties)).addTo(map)});
+  map.on("mouseenter",id,()=>map.getCanvas().style.cursor="pointer");map.on("mouseleave",id,()=>map.getCanvas().style.cursor="")}
+ else map.setLayoutProperty(id,"visibility","visible");
+ hzLegend()}
+$("hzchips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const v=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",v);hzMap(b.dataset.h,v,b)});
+$("mmin").addEventListener("input",()=>{const v=+$("mmin").value;$("mminv").textContent=nf(v,1);if(map.getLayer("hz-sis"))map.setFilter("hz-sis",[">=",["get","m"],v])});
+hzLegend();
+
+// ---------- Enlace directo (#hito), teclado y captura ----------
+function setHash(p){try{history.replaceState(null,"","#"+slug(p.n))}catch(e){}}
+$("home").addEventListener("click",()=>{try{history.replaceState(null,"",location.pathname)}catch(e){}});
+{const h=decodeURIComponent(location.hash.slice(1)),i=h?P.findIndex(p=>slug(p.n)===h):-1;if(i>=0)map.once("load",()=>go(i))}
+addEventListener("keydown",e=>{if(e.key!=="Escape"||$("lb").style.display==="grid")return;if($("dio").style.display==="block")$("dBack").click();else card.style.display="none"});
+$("bCaptura").onclick=()=>{if(!R||!DIO)return;R.renderer.render(R.scene,R.camera);const a=document.createElement("a");a.download=`chile3d-${slug(DIO.p.n)}${HZ3.mode!=="none"?"-"+HZ3.mode:""}.png`;try{a.href=R.renderer.domElement.toDataURL("image/png");a.click()}catch(e){$("dmsg").textContent="La captura no está disponible en este navegador."}};
+
+// ---------- Escenarios de amenaza en la maqueta 3D ----------
+const CL={rj:[255,77,94],nj:[255,159,67],am:[255,213,74],bl:[243,246,251]};
+const setPx=(d,k,c,a)=>{d[4*k]=c[0];d[4*k+1]=c[1];d[4*k+2]=c[2];d[4*k+3]=a};
+function overlay(fill){const A=DIO.an,cv=document.createElement("canvas");cv.width=cv.height=G;const g=cv.getContext("2d"),im=g.createImageData(G,G);fill(im.data);g.putImageData(im,0,0);
+ const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;
+ const m=new THREE.Mesh(A.geo,new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));m.renderOrder=2;R.group.add(m);return m}
+// trazado de un flujo pendiente abajo por la red D8: 2 = tránsito (pendiente ≥ sMin), 1 = depósito/llegada (pendiente < sMin) hasta 'maxRun' celdas
+function trace(A,lab,vis,k,sMin,maxRun){let c=A.dn[k],run=0,st=0;const n=G*G;
+ while(c>=0&&st++<n){if(A.water[c]===1||A.water[c]===2)break;if(A.slope[c]<sMin){if(lab[c]<1)lab[c]=1;if(++run>maxRun)break}else if(lab[c]<2)lab[c]=2;if(vis[c])break;vis[c]=1;c=A.dn[c]}}
+function paintLab(lab,cols,cnt){return d=>{for(let k=0;k<G*G;k++){const v=lab[k];if(!v)continue;cnt[v]++;const c=cols[v],i=k%G,j=(k/G)|0;
+ for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const ii=i+di,jj=j+dj;if(ii<0||jj<0||ii>N||jj>N)continue;const q=jj*G+ii;if(q!==k&&lab[q]>=v)continue;const a=(di||dj)?110:230;if(d[4*q+3]<a)setPx(d,q,c,a)}}}}
+const km2=(A,n)=>nf(n*A.cell*A.cell/1e6,n*A.cell*A.cell/1e6<10?2:1)+" km²";
+const km=(A,n)=>nf(n*A.cell/1000,1)+" km";
+function disposeObj(o){o.traverse(x=>{x.geometry&&x.geometry.dispose();if(x.material){(Array.isArray(x.material)?x.material:[x.material]).forEach(m=>{m.map&&m.map.dispose();m.dispose()})}})}
+
+const HZ3={mode:"none",want:null,p:null,ov:null,plane:null,qg:null,qp:null,H:null,cam:null,
+ reset(p){this.p=p;this.H=null;this.setMode("none");if(this.qg){R.scene.remove(this.qg);disposeObj(this.qg);this.qg=null;this.qp=null}},
+ onBuild(){if(this.want){const w=this.want;this.want=null;const sea=DIO.an.water.some(v=>v===2);this.setMode(w==="auto"?(sea?"tsu":"alu"):w,true)}else if(this.mode!=="none")this.setMode(this.mode,true)},
+ clear(){const r=R;if(this.ov){r.group.remove(this.ov);this.ov.material.map.dispose();this.ov.material.dispose();this.ov=null}
+  if(this.plane){r.group.remove(this.plane);this.plane.geometry.dispose();this.plane.material.dispose();this.plane=null}
+  if(this.pg){r.group.remove(this.pg);disposeObj(this.pg);this.pg=null}r.onFrame=null},
+ setMode(m,force){if(!force&&$("dload").style.display==="grid"&&m!=="none"){this.want=m;return}
+  this.mode=m;document.querySelectorAll("#hazb button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.z===m));this.clear();
+  if(this.qg)this.qg.visible=m==="sis";
+  if(m!=="sis"&&this.cam){R.controls.maxDistance=420;R.tw={a:R.camera.position.clone(),b:R.home.clone(),ta:R.controls.target.clone(),tb:this.cam,t0:performance.now(),d:1300};this.cam=null}
+  const box=$("hz");if(m==="none"||!DIO||!DIO.an){box.hidden=true;return}box.hidden=false;
+  ({lad:hzLad,alu:hzAlu,ava:hzAva,tsu:hzTsu,sis:hzSis,inc:hzInc,snp:hzSnp})[m].call(this,box)}};
+$("hazb").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&R)HZ3.setMode(b.dataset.z)});
+
+function hzLad(box){const A=DIO.an,cnt=[0,0,0,0];let land=0;
+ this.ov=overlay(d=>{for(let k=0;k<G*G;k++){if(A.water[k])continue;land++;const s=A.slope[k],c=s>=35?3:s>=25?2:s>=15?1:0;cnt[c]++;if(c)setPx(d,k,[null,CL.am,CL.nj,CL.rj][c],c===1?105:150)}});
+ const pc=x=>nf(100*x/Math.max(land,1),0)+" %";
+ box.innerHTML=`<h3>⛰ Susceptibilidad de laderas</h3><div class="leg"><span><i style="background:#ffd54a"></i>Media 15–25°</span><span><i style="background:#ff9f43"></i>Alta 25–35°</span><span><i style="background:#ff4d5e"></i>Muy alta ≥ 35°</span></div>
+ <p class="st">Muy alta: ${km2(A,cnt[3])} (${pc(cnt[3])})<br>Alta: ${km2(A,cnt[2])} (${pc(cnt[2])})<br>Media: ${km2(A,cnt[1])} (${pc(cnt[1])})</p>
+ <small>Pendiente calculada del DEM, que es el principal factor condicionante de deslizamientos y caídas de roca. Índice simplificado: no considera geología, suelos, sismicidad ni lluvia, y no reemplaza un estudio de susceptibilidad a escala local (SERNAGEOMIN).</small>`}
+function hzAlu(box){const A=DIO.an,n=G*G,thr=n*.0006,lab=new Uint8Array(n),vis=new Uint8Array(n),cnt=[0,0,0,0];let ns=0;
+ for(let k=0;k<n;k++){if(A.water[k]||A.acc[k]<thr||A.slope[k]<20||A.dn[k]<0)continue;ns++;lab[k]=3;trace(A,lab,vis,k,10,Math.max(3,Math.round(1500/A.cell)))}
+ this.ov=overlay(paintLab(lab,[null,CL.am,CL.nj,CL.rj],cnt));
+ box.innerHTML=`<h3>〰 Aluviones (flujos de detritos)</h3><div class="leg"><span><i style="background:#ff4d5e"></i>Inicio: cauce ≥ 20°</span><span><i style="background:#ff9f43"></i>Tránsito</span><span><i style="background:#ffd54a"></i>Llegada y depósito (&lt; 10°)</span></div>
+ <p class="st">${ns?`Cauces de inicio: ${km(A,cnt[3])} · tránsito: ${km(A,cnt[2])} · área de depósito: ${km2(A,cnt[1])}`:"Sin cauces con pendiente ≥ 20° y cuenca suficiente en este bloque."}</p>
+ <small>Los cauces se obtienen por acumulación de flujo D8 sobre el DEM. El flujo se inicia en cauces con más de 20° (VanDine, 1985, citado en Imaizumi et al., 2017) y se propaga hasta 1,5 km sobre pendientes menores de 10°; el umbral de depósito es un supuesto del modelo. Este cálculo muestra por dónde bajaría un aluvión, no cuándo: eso depende de la lluvia y la isoterma 0 °C.</small>`}
+function hzAva(box){const A=DIO.an,n=G*G,lab=new Uint8Array(n),vis=new Uint8Array(n),cnt=[0,0,0,0],hs=A.snowL-800;let ns=0;
+ for(let k=0;k<n;k++){const s=A.slope[k];if(A.water[k]||A.hg[k]<hs||s<30||s>45||A.prob[k]>=.25)continue;ns++;lab[k]=3;trace(A,lab,vis,k,15,Math.max(2,Math.round(800/A.cell)))}
+ this.ov=overlay(paintLab(lab,[null,CL.am,CL.nj,CL.rj],cnt));
+ box.innerHTML=`<h3>❄ Aludes (avalanchas de nieve)</h3><div class="leg"><span><i style="background:#ff4d5e"></i>Zona de inicio 30–45°</span><span><i style="background:#ff9f43"></i>Trayectoria</span><span><i style="background:#ffd54a"></i>Llegada (&lt; 15°)</span></div>
+ <p class="st">${ns?`Zonas de inicio: ${km2(A,cnt[3])} · trayectorias: ${km(A,cnt[2])} · llegada: ${km2(A,cnt[1])}`:`Sin zonas de inicio: el relieve (máx. ${fmt(A.hmax)} m) no supera la cota estimada de nieve invernal (${fmt(hs)} m).`}</p>
+ <small>Zona de inicio: laderas de 30° a 45° sin bosque denso, sobre la cota de nieve invernal (límite de nieves del modelo menos 800 m, supuesto). Así lo indica la literatura: la mayoría de las avalanchas se desprende entre 30° y 45° (Schweizer et al., 2021). La zona de llegada se marca bajo 15°. No reemplaza un boletín de peligro de avalanchas.</small>`}
+function hzTsu(box){const A=DIO.an,self=this;
+ if(!A.water.some(v=>v===2)){const t=(RES[this.p.n]||{}).tsu;box.innerHTML=`<h3>🌊 Tsunami</h3><p>Este bloque no incluye mar, así que no hay exposición directa a inundación por tsunami.</p>${t&&t.n1?`<small>Hay ${t.n1} tsunamis con run-up ≥ 1 m a menos de ${PAR.rT} km del hito.</small>`:""}`;return}
+ const t=(RES[this.p.n]||{}).tsu,hist=t&&t.best.length?t.best[0]:null;
+ if(this.H==null)this.H=hist?clamp(Math.round(hist[4]*2)/2,1,30):10;
+ box.innerHTML=`<h3>🌊 Inundación por tsunami</h3><label>Cota del agua (run-up): <b id="tsuv">${nf(this.H,1)} m</b><input id="tsuh" type="range" min="1" max="30" step="0.5" value="${this.H}"></label>
+ <div class="leg"><span><i style="background:#9ecbff"></i>&lt; 1 m</span><span><i style="background:#3d8bff"></i>1–3 m</span><span><i style="background:#1e3fbf"></i>&gt; 3 m de profundidad</span></div>
+ <p class="st" id="tsus"></p><p class="mini">${hist?`Máximo histórico a menos de ${PAR.rT} km: <b>${nf(hist[4],1)} m</b> (${hist[1]}, ${esc(hist[5])}). El control se inicia en ese valor.`:"Sin run-up histórico cargado cerca del hito; valor inicial: 10 m."}</p>
+ <small>Modelo de bañera conectada: se inundan las celdas bajo la cota que tienen conexión con el mar (inundación 4-conexa desde la costa). No simula la hidrodinámica, la rugosidad ni el retroceso. El SRTM tiene un error vertical de unos 6 a 9 m (Rodríguez et al., 2006), así que las cotas bajas son orientativas. Para evacuar y planificar, usa la CITSU del SHOA.</small>`;
+ const run=anim=>{self.clear();const H=self.H,n=G*G,inu=new Uint8Array(n),Q=[];let land=0,nI=0,dmax=0;
+  for(let k=0;k<n;k++){if(A.water[k]===2){inu[k]=2;Q.push(k)}else land++}
+  for(let h=0;h<Q.length;h++){const k=Q[h],i=k%G,j=(k/G)|0;for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const ii=i+di,jj=j+dj;if(ii<0||jj<0||ii>N||jj>N)continue;const q=jj*G+ii;if(!inu[q]&&A.hg[q]<=H){inu[q]=1;Q.push(q)}}}
+  self.ov=overlay(d=>{for(let k=0;k<n;k++){if(inu[k]!==1)continue;nI++;const dp=H-Math.max(A.hg[k],0);dmax=Math.max(dmax,dp);setPx(d,k,dp<1?[158,203,255]:dp<3?[61,139,255]:[30,63,191],185)}});
+  const g=new THREE.PlaneGeometry(SIZE,SIZE).rotateX(-Math.PI/2),pl=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x2d6e9e,transparent:true,opacity:.32,roughness:.1,metalness:.2,depthWrite:false}));
+  const y0=A.yOf(0)+.08,y1=A.yOf(H)+.02;pl.position.y=anim?y0:y1;R.group.add(pl);self.plane=pl;
+  if(anim){const t0=performance.now();R.onFrame=now=>{const k=clamp((now-t0)/2600,0,1);pl.position.y=lerp(y0,y1,1-(1-k)**3);if(k>=1)R.onFrame=null}}
+  $("tsus").innerHTML=`Área inundada: <b>${km2(A,nI)}</b> (${nf(100*nI/Math.max(land,1),1)} % del terreno del bloque) · profundidad máxima ≈ ${nf(dmax,1)} m`};
+ let tm=null;$("tsuh").oninput=e=>{self.H=+e.target.value;$("tsuv").textContent=nf(self.H,1)+" m";clearTimeout(tm);tm=setTimeout(()=>run(false),120)};
+ run(true)}
+function tlabel(txt,col="#e8efe9"){const c=document.createElement("canvas"),g=c.getContext("2d"),F="600 28px Overpass, sans-serif";g.font=F;const w=Math.ceil(g.measureText(txt).width)+18;c.width=w;c.height=40;g.font=F;
+ g.fillStyle="rgba(13,28,36,.78)";g.fillRect(0,0,w,40);g.fillStyle=col;g.textBaseline="middle";g.fillText(txt,9,21);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(w/40*3.6,3.6,1);s.renderOrder=6;return s}
+const dCol=d=>d<70?0xff4d5e:d<150?0xff9f43:d<300?0xffd54a:0xf3f6fb;
+async function hzSis(box){const p=this.p,self=this;box.innerHTML=`<h3>◉ Sismicidad bajo el hito</h3><p>Cargando hipocentros (USGS)…</p>`;
+ let c;try{c=await sisHito(p)}catch(e){box.innerHTML=`<h3>◉ Sismicidad bajo el hito</h3><p>No se pudo consultar el catálogo USGS.</p>`;return}
+ if(self.mode!=="sis"||self.p!==p)return;
+ const s=75/PAR.r3d,yb=BASE-4,ev=[...c.q,...c.g.filter(r=>r[0]<PAR.t0S)].filter(r=>hav(p.lat,p.lon,r[1],r[2])<=PAR.r3d),kx=111.32*Math.cos(p.lat*Math.PI/180);
+ const maxD=ev.reduce((a,r)=>Math.max(a,r[3]),0),axD=Math.max(100,Math.ceil(maxD/50)*50);
+ if(!self.qg||self.qp!==p){if(self.qg){R.scene.remove(self.qg);disposeObj(self.qg)}
+  const T=THREE,grp=new T.Group(),m4=new T.Matrix4(),q0=new T.Quaternion(),sc=new T.Vector3(),ps=new T.Vector3(),col=new T.Color();
+  if(ev.length){const im=new T.InstancedMesh(new T.SphereGeometry(1,12,8),new T.MeshStandardMaterial({roughness:.45,transparent:true,opacity:.88}),ev.length);
+   ev.forEach((r,i)=>{const rad=.32*1.55**(r[4]-5);m4.compose(ps.set((r[2]-p.lon)*kx*s,yb-Math.max(r[3],0)*s,-(r[1]-p.lat)*110.57*s),q0,sc.set(rad,rad,rad));im.setMatrixAt(i,m4);im.setColorAt(i,col.setHex(dCol(r[3])).convertSRGBToLinear())});grp.add(im)}
+  const lm=new T.LineBasicMaterial({color:0xe8efe9,transparent:true,opacity:.55}),R0=PAR.r3d*s;
+  const ring=[];for(let a=0;a<=96;a++){const t=a/96*Math.PI*2;ring.push(new T.Vector3(Math.cos(t)*R0,yb,Math.sin(t)*R0))}grp.add(new T.Line(new T.BufferGeometry().setFromPoints(ring),lm));
+  const disc=new T.Mesh(new T.CircleGeometry(R0,64).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0x19b5c9,transparent:true,opacity:.07,side:T.DoubleSide,depthWrite:false}));disc.position.y=yb;grp.add(disc);
+  const hb=DIO.blockKm/2*s;grp.add(new T.LineLoop(new T.BufferGeometry().setFromPoints([[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>new T.Vector3(a*hb,yb+.05,b*hb))),new T.LineBasicMaterial({color:0x19b5c9})));
+  for(let d=0;d<=axD;d+=50){const y=yb-d*s;grp.add(new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(R0,y,0),new T.Vector3(R0+3,y,0)]),lm));const L=tlabel(d+" km");L.position.set(R0+9,y,0);grp.add(L)}
+  grp.add(new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(R0,yb,0),new T.Vector3(R0,yb-axD*s,0)]),lm));
+  const Lr=tlabel(PAR.r3d+" km");Lr.position.set(0,yb+2,R0+3);grp.add(Lr);
+  for(const r of ev.filter(r=>r[4]>=7)){const x=(r[2]-p.lon)*kx*s,z=-(r[1]-p.lat)*110.57*s,y=yb-Math.max(r[3],0)*s;
+   grp.add(new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(x,y,z),new T.Vector3(x,yb,z)]),new T.LineBasicMaterial({color:0xff4d5e,transparent:true,opacity:.6})));
+   if(r[4]>=7.5){const L=tlabel(`M ${nf(r[4],1)} · ${Math.floor(r[0])}`,"#ffd54a");L.position.set(x,yb+3,z);grp.add(L)}}
+  R.scene.add(grp);self.qg=grp;self.qp=p}
+ self.qg.visible=true;
+ if(!self.cam){self.cam=R.controls.target.clone();R.controls.maxDistance=650;R.controls.autoRotate=tog("bGirar",false);
+  R.tw={a:R.camera.position.clone(),b:new THREE.Vector3(120,25,190),ta:R.controls.target.clone(),tb:new THREE.Vector3(0,yb-axD*s*.45,0),t0:performance.now(),d:1600}}
+ const big=[...ev].sort((a,b)=>b[4]-a[4])[0],mean=ev.length?ev.reduce((a,r)=>a+r[3],0)/ev.length:0;
+ box.innerHTML=`<h3>◉ Sismicidad bajo el hito</h3><div class="leg"><span><i style="background:#ff4d5e"></i>&lt; 70 km</span><span><i style="background:#ff9f43"></i>70–150</span><span><i style="background:#ffd54a"></i>150–300</span><span><i style="background:#f3f6fb"></i>&gt; 300 km</span></div>
+ <p class="st">${fmt(ev.length)} hipocentros a menos de ${PAR.r3d} km (M ≥ 5 desde 1973 y M ≥ 7 desde 1900) · profundidad media ${fmt(mean)} km · máxima ${fmt(maxD)} km${big?` · mayor: M ${nf(big[4],1)} (${Math.floor(big[0])})`:""}.</p>
+ <small>Esfera = hipocentro; su tamaño crece con la magnitud. Las líneas rojas unen los M ≥ 7 con su epicentro. Escala horizontal y vertical iguales (0,5 unidades/km), así que la inclinación es real; el cuadro cian marca la huella del bloque de ${nf(DIO.blockKm,1)} km. En Chile continental la nube que se hunde hacia el este dibuja la placa de Nazca en subducción (zona de Wadati-Benioff). Fuente: ${esc(c.src)}.</small>`}
+
+
+// ---------- SENAPRED · Visor Chile Preparado (servicios ArcGIS públicos oficiales) ----------
+const SNP="https://services5.arcgis.com/i7S5PSnIJAUcWvSE/arcgis/rest/services/";
+const SL={tsuEvac:"Amenaza_por_Tsunami_2024/FeatureServer/3",tsuPE:"Amenaza_por_Tsunami_2024/FeatureServer/0",volPel:"AMENAZA_VOLCÁNICA_2024/FeatureServer/2",volAct:"AMENAZA_VOLCÁNICA_2024/FeatureServer/3",inc:"Amenaza_por_Incendio_Forestal_2024/FeatureServer/0"};
+const snpQ=(k,p,ms=30000)=>getJSON(SNP+encodeURI(SL[k])+"/query?"+new URLSearchParams({f:"geojson",outSR:4326,inSR:4326,outFields:"*",where:"1=1",...p}),ms);
+const atPt=p=>({geometry:`${p.lon},${p.lat}`,geometryType:"esriGeometryPoint",spatialRel:"esriSpatialRelIntersects"});
+const nearPt=(p,m)=>({...atPt(p),distance:m,units:"esriSRUnit_Meter"});
+const RANK={"muy alta":5,"alta":4,"alto":4,"moderada":3,"media":3,"medio":3,"baja":2,"bajo":2,"muy baja":1};
+const rk=v=>RANK[String(v||"").trim().toLowerCase()]||0;
+const lvC=v=>{const r=rk(v);return r>=4?"l4":r===3?"l3":r===2?"l2":"l1"};
+const snpHito=p=>once("snp"+p.n,async()=>{
+ const [ev,pe,vp,va,ic]=await Promise.allSettled([snpQ("tsuEvac",{...atPt(p),returnGeometry:false}),snpQ("tsuPE",nearPt(p,5000)),snpQ("volPel",{...atPt(p),returnGeometry:false}),snpQ("volAct",nearPt(p,60000)),snpQ("inc",{...atPt(p),returnGeometry:false})]);
+ const F=r=>r.status==="fulfilled"?(r.value.features||[]):null;
+ return{ev:F(ev),pe:F(pe),vp:F(vp),va:F(va),ic:F(ic)}});
+function snpHTML(p,c){const dk=f=>hav(p.lat,p.lon,f.geometry.coordinates[1],f.geometry.coordinates[0]),na="<i>sin respuesta del servicio</i>";
+ const ev=c.ev==null?na:c.ev.length?`<b>Dentro</b> del área de evacuación (${esc(c.ev[0].properties.sector||"")}, ${esc(c.ev[0].properties.comuna||"")})`:"Fuera del área de evacuación por tsunami";
+ const pe=c.pe==null?na:c.pe.length?(()=>{const n=[...c.pe].sort((a,b)=>dk(a)-dk(b))[0];return `${c.pe.length} a menos de 5 km · el más cercano a ${nf(dk(n),1)} km (${esc(n.properties.sector||n.properties.nom_com||"")})`})():"Ninguno a menos de 5 km";
+ const vpv=c.vp&&c.vp.length?c.vp.map(f=>f.properties.peligro).sort((a,b)=>rk(b)-rk(a))[0]:null;
+ const vp=c.vp==null?na:vpv?`<span class="lv ${lvC(vpv)}">${esc(vpv)}</span>`:"Fuera de áreas de peligro volcánico mapeadas";
+ const va=c.va==null?na:c.va.length?[...c.va].sort((a,b)=>dk(a)-dk(b)).slice(0,3).map(f=>`${esc(f.properties.volcan)} (${nf(dk(f),0)} km, peligrosidad ${esc(f.properties.categoria||"s/i")})`).join(" · "):"Ninguno a menos de 60 km";
+ const icv=c.ic&&c.ic.length?c.ic[0].properties.recurrencia:null;
+ const ic=c.ic==null?na:icv?`<span class="lv ${lvC(icv)}">${esc(icv)}</span>`:"Sin clasificación en el punto";
+ return `<h4>SENAPRED · información oficial</h4><table><tbody>
+ <tr><td>Tsunami</td><td style="white-space:normal;text-align:left">${ev}</td></tr>
+ <tr><td>Puntos de encuentro</td><td style="white-space:normal;text-align:left">${pe}</td></tr>
+ <tr><td>Peligro volcánico</td><td style="white-space:normal;text-align:left">${vp}</td></tr>
+ <tr><td>Volcanes activos</td><td style="white-space:normal;text-align:left">${va}</td></tr>
+ <tr><td>Recurrencia de incendios</td><td style="white-space:normal;text-align:left">${ic}</td></tr></tbody></table>
+ <p class="mini">Consulta en vivo a las capas públicas del Visor Chile Preparado (SENAPRED, 2024) en la ubicación del hito. Ante una emergencia, sigue las instrucciones oficiales de SENAPRED.</p>`}
+
+// ---------- Incendios activos · NASA FIRMS (VIIRS 375 m, últimos 7 días; vía pipeline) ----------
+// fila: [lat, lon, fecha-hora UTC ISO, FRP MW, confianza, satélite, día/noche]
+const loadFir=()=>once("fir",async()=>{const j=await getJSON("data/incendios.json",10000);SRC.fir="NASA FIRMS · repositorio "+j.generado;return j});
+const firAge=r=>(Date.now()-Date.parse(r[2]))/36e5;
+const firLocal=iso=>new Date(iso).toLocaleString("es-CL",{timeZone:"America/Santiago",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+async function firHito(p){const j=await loadFir(),it=j.items.map(r=>[...r,hav(p.lat,p.lon,r[0],r[1])]).filter(r=>r[7]<=25).sort((a,b)=>a[7]-b[7]);return{it,j}}
+function firHTML(c){const h=`<h4>Focos de calor activos · NASA FIRMS (25 km, 7 días)`;
+ if(!c.it.length)return `${h} <span class="lv l1">Sin focos</span></h4><p>No hay focos de calor VIIRS a menos de 25 km en los últimos 7 días.</p><p class="mini">Fuente: ${esc(SRC.fir)}.</p>`;
+ const d1=c.it.filter(r=>firAge(r)<=24).length,mx=c.it.reduce((a,r)=>Math.max(a,+r[3]||0),0),n=c.it[0];
+ return `${h} <span class="lv ${d1?"l4":"l3"}">${d1?d1+" en 24 h":"Activos esta semana"}</span></h4>
+ <p>${c.it.length} detecciones · la más cercana a ${nf(n[7],1)} km (${firLocal(n[2])}) · FRP máxima ${nf(mx,1)} MW.</p>
+ <p class="mini">Un foco de calor es una detección térmica satelital (VIIRS, 375 m), no un incendio confirmado. Fuente: ${esc(SRC.fir)}. Confirma la situación con CONAF y SENAPRED.</p>`}
+
+// capas de mapa adicionales (FIRMS y SENAPRED)
+Object.assign(HZM.on,{fir:false,vol:false,pe:false});
+Object.assign(LAY,{
+ fir:{id:"hz-fir",type:"circle",source:"hz-fir",paint:{"circle-radius":["interpolate",["linear"],["get","f"],0,2.5,20,5,100,9],"circle-color":["step",["get","f"],"#ffd54a",5,"#ff9f43",20,"#ff4d5e"],"circle-opacity":["interpolate",["linear"],["get","a"],0,1,168,.35],"circle-stroke-color":"#3a0d00","circle-stroke-width":.6}},
+ vol:{id:"hz-vol",type:"circle",source:"hz-vol",paint:{"circle-radius":["interpolate",["linear"],["get","r"],1,4,5,9],"circle-color":["step",["get","r"],"#f3f6fb",2,"#ffd54a",3,"#ff9f43",4,"#ff4d5e"],"circle-stroke-color":"#7c3aed","circle-stroke-width":2}},
+ pe:{id:"hz-pe",type:"circle",source:"hz-pe",minzoom:8,paint:{"circle-radius":4,"circle-color":"#16a34a","circle-stroke-color":"#fff","circle-stroke-width":1}}});
+Object.assign(FC,{
+ fir:async()=>{const j=await loadFir();return fc(j.items.map(r=>pt(r[1],r[0],{f:+r[3]||0,t:r[2],a:firAge(r),c:r[4],s:r[5],dn:r[6]})))},
+ vol:async()=>{const j=await snpQ("volAct",{},30000);SRC.vol="SENAPRED · Visor Chile Preparado (en vivo)";return fc(j.features.map(f=>({...f,properties:{...f.properties,r:rk(f.properties.categoria)}})))},
+ pe:async()=>{const j=await snpQ("tsuPE",{resultRecordCount:16000},45000);SRC.pe="SENAPRED · Visor Chile Preparado (en vivo)";return j}});
+Object.assign(POP,{
+ fir:p=>`<b>Foco de calor · ${nf(p.f,1)} MW</b><br>${firLocal(p.t)} (hora de Chile) · ${p.dn==="N"?"noche":"día"}<br>Satélite ${esc(p.s)} · confianza ${esc(p.c)}<br><small>NASA FIRMS · VIIRS 375 m</small>`,
+ vol:p=>`<b>Volcán ${esc(p.volcan)}</b><br>Peligrosidad: ${esc(p.categoria||"s/i")}<br><small>SENAPRED · Visor Chile Preparado</small>`,
+ pe:p=>`<b>Punto de encuentro tsunami</b><br>${esc((p.nombre_pe||"").trim()||p.name||"")}<br>${esc(p.sector||"")}, ${esc(p.nom_com||"")}<br><small>SENAPRED · Visor Chile Preparado</small>`});
+Object.assign(LEG,{
+ fir:`<div class="leg"><b>Focos FIRMS</b> (FRP): <span><i style="background:#ffd54a"></i>&lt; 5 MW</span><span><i style="background:#ff9f43"></i>5–20</span><span><i style="background:#ff4d5e"></i>&gt; 20 MW</span> · más tenue = más antiguo</div>`,
+ vol:`<div class="leg"><b>Volcanes</b> por peligrosidad: <span><i style="background:#ff4d5e"></i>Alta</span><span><i style="background:#ff9f43"></i>Moderada</span><span><i style="background:#ffd54a"></i>Baja</span><span><i style="background:#f3f6fb"></i>Muy baja</span></div>`,
+ pe:`<div class="leg"><b>Puntos de encuentro</b> por tsunami <span><i style="background:#16a34a"></i>visibles desde zoom 8</span></div>`});
+
+// ---------- Escenarios 3D con datos oficiales ----------
+// proyección lon/lat → píxel del lienzo de cobertura (S×S) del bloque
+function blockProj(S){const n=2**DIO.Z;return(lon,lat)=>{const lr=lat*Math.PI/180,X=(lon+180)/360*n*256,Y=(1-Math.log(Math.tan(lr)+1/Math.cos(lr))/Math.PI)/2*n*256;return[(X-DIO.x0)/W*S,(Y-DIO.y0)/W*S]}}
+function blockBBox(){const n=2**DIO.Z,un=(x,y)=>[x/(n*256)*360-180,Math.atan(Math.sinh(Math.PI*(1-2*y/(n*256))))*180/Math.PI],[w,nn]=un(DIO.x0,DIO.y0),[e,s]=un(DIO.x0+W,DIO.y0+W);return{w,s,e,n:nn,env:`${w},${s},${e},${nn}`}}
+const envQ=b=>({geometry:b.env,geometryType:"esriGeometryEnvelope",spatialRel:"esriSpatialRelIntersects",geometryPrecision:6});
+function overlayCanvas(cv){const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;const m=new THREE.Mesh(DIO.an.geo,new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));m.renderOrder=2;R.group.add(m);return m}
+function drawPolys(g,P,feats,style){for(const f of feats){const gm=f.geometry;if(!gm)continue;const polys=gm.type==="Polygon"?[gm.coordinates]:gm.type==="MultiPolygon"?gm.coordinates:[];
+ const st=style(f.properties||{});if(!st)continue;g.beginPath();for(const poly of polys)for(const ring of poly)ring.forEach(([x,y],i)=>{const[u,v]=P(x,y);i?g.lineTo(u,v):g.moveTo(u,v)});
+ g.fillStyle=st.fill;g.fill("evenodd");if(st.line){g.strokeStyle=st.line;g.lineWidth=st.lw||2;g.stroke()}}}
+const toBlock=(lon,lat)=>{const[u,v]=blockProj(1)(lon,lat);return u<0||v<0||u>1||v>1?null:{x:(u-.5)*SIZE,z:(v-.5)*SIZE,k:Math.round(v*N)*G+Math.round(u*N)}};
+function pins(list,color,lab){const T=THREE,grp=new T.Group(),A=DIO.an;for(const q of list){const b=toBlock(q.lon,q.lat);if(!b)continue;const y=A.yOf(A.hg[b.k]);
+ const c=new T.Mesh(new T.CylinderGeometry(.18,.18,4,8),new T.MeshBasicMaterial({color}));c.position.set(b.x,y+2,b.z);grp.add(c);
+ const s=new T.Mesh(new T.SphereGeometry(q.r||.7,12,10),new T.MeshBasicMaterial({color}));s.position.set(b.x,y+4.3,b.z);grp.add(s);
+ if(lab&&q.t){const L=tlabel(q.t);L.position.set(b.x,y+7,b.z);L.scale.multiplyScalar(.7);grp.add(L)}}R.group.add(grp);return grp}
+HZ3.clear2=function(){if(this.pg){R.group.remove(this.pg);disposeObj(this.pg);this.pg=null}};
+async function hzSnp(box){const self=this,p=this.p,b=blockBBox();box.innerHTML=`<h3>🏛 SENAPRED · cartografía oficial</h3><p>Consultando el Visor Chile Preparado…</p>`;
+ const [ev,vp,pe]=await Promise.allSettled([snpQ("tsuEvac",envQ(b)),snpQ("volPel",envQ(b)),snpQ("tsuPE",envQ(b))]);
+ if(self.mode!=="snp"||self.p!==p)return;self.clear();self.clear2();
+ const F=r=>r.status==="fulfilled"?(r.value.features||[]):[],S=1024,cv=document.createElement("canvas");cv.width=cv.height=S;const g=cv.getContext("2d"),P=blockProj(S);
+ const fv=F(vp),fe=F(ev),fp=F(pe);
+ drawPolys(g,P,fv,q=>{const r=rk(q.peligro);return{fill:r>=4?"rgba(255,77,94,.55)":r===3?"rgba(255,159,67,.5)":"rgba(255,213,74,.45)",line:"rgba(90,20,40,.6)",lw:1.5}});
+ drawPolys(g,P,fe,()=>({fill:"rgba(47,140,255,.45)",line:"rgba(20,60,160,.95)",lw:3}));
+ self.ov=overlayCanvas(cv);
+ self.pg=pins(fp.map(f=>({lon:f.geometry.coordinates[0],lat:f.geometry.coordinates[1],t:"PE"})),0x16a34a,true);
+ const im=g.getImageData(0,0,S,S).data;let nb=0,nv=0;for(let i=0;i<S*S;i+=4){const a=im[4*i+3],bl=im[4*i+2];if(a>0){if(bl>200&&im[4*i]<120)nb++;else nv++}}
+ const pc=x=>nf(100*x/(S*S/4),1)+" %";
+ const err=[ev,vp,pe].some(r=>r.status!=="fulfilled")?`<p class="mini">⚠ Uno de los servicios de SENAPRED no respondió; reintenta.</p>`:"";
+ box.innerHTML=`<h3>🏛 SENAPRED · cartografía oficial</h3><div class="leg"><span><i style="background:#2f8cff"></i>Área de evacuación por tsunami</span><span><i style="background:#16a34a"></i>Punto de encuentro (PE)</span><span><i style="background:#ff4d5e"></i>Peligro volcánico alto</span><span><i style="background:#ff9f43"></i>medio</span><span><i style="background:#ffd54a"></i>bajo</span></div>
+ <p class="st">${fe.length?`Área de evacuación por tsunami: ${pc(nb)} del bloque · `:""}${fp.length} puntos de encuentro${fv.length?` · peligro volcánico en ${pc(nv)} del bloque`:""}${!fe.length&&!fv.length&&!fp.length?" · sin cartografía oficial de tsunami ni volcanes en este bloque":""}.</p>${err}
+ <small>Polígonos y puntos oficiales del Visor Chile Preparado (SENAPRED, 2024), consultados en vivo y proyectados sobre el DEM. Las vías de evacuación y la señalética en terreno prevalecen sobre esta visualización.</small>`}
+async function hzInc(box){const self=this,p=this.p,b=blockBBox();box.innerHTML=`<h3>🔥 Incendios forestales</h3><p>Consultando SENAPRED y NASA FIRMS…</p>`;
+ const [ic,fj]=await Promise.allSettled([snpQ("inc",{...envQ(b),resultRecordCount:2000}),loadFir()]);
+ if(self.mode!=="inc"||self.p!==p)return;self.clear();self.clear2();
+ const fi=ic.status==="fulfilled"?(ic.value.features||[]):[],S=1024,cv=document.createElement("canvas");cv.width=cv.height=S;const g=cv.getContext("2d"),P=blockProj(S),cnt={};
+ drawPolys(g,P,fi,q=>{const r=rk(q.recurrencia);cnt[q.recurrencia]=(cnt[q.recurrencia]||0)+1;return{fill:r>=4?"rgba(255,77,94,.55)":r===3?"rgba(255,159,67,.5)":"rgba(255,213,74,.42)"}});
+ self.ov=overlayCanvas(cv);
+ const pad=.03,hot=fj.status==="fulfilled"?fj.value.items.filter(r=>r[0]>=b.s-pad&&r[0]<=b.n+pad&&r[1]>=b.w-pad&&r[1]<=b.e+pad):[];
+ self.pg=pins(hot.map(r=>({lon:r[1],lat:r[0],r:.5+Math.min(1.5,(+r[3]||0)/20)})),0xff3b1f,false);
+ const recent=hot.filter(r=>firAge(r)<=24).length;
+ box.innerHTML=`<h3>🔥 Incendios forestales</h3><div class="leg"><span><i style="background:#ff4d5e"></i>Recurrencia alta</span><span><i style="background:#ff9f43"></i>media</span><span><i style="background:#ffd54a"></i>baja</span><span><i style="background:#ff3b1f"></i>Foco de calor FIRMS (7 días)</span></div>
+ <p class="st">${fi.length?`Polígonos de recurrencia (SENAPRED): ${Object.entries(cnt).map(([k,v])=>`${esc(k)} ${v}`).join(" · ")}`:"Sin polígonos de recurrencia de incendios en este bloque"} · focos FIRMS en el bloque: <b>${hot.length}</b>${hot.length?` (${recent} en 24 h)`:""}.</p>
+ ${fj.status!=="fulfilled"?`<p class="mini">Los focos FIRMS aparecerán cuando el workflow genere <code>data/incendios.json</code>.</p>`:`<p class="mini">Fuente FIRMS: ${esc(SRC.fir)}.</p>`}
+ <small>La recurrencia histórica proviene del Visor Chile Preparado (SENAPRED, 2024). Los focos son detecciones térmicas VIIRS de 375 m de NASA FIRMS, actualizadas cada hora por GitHub Actions; no confirman un incendio. Fuente oficial en emergencias: CONAF y SENAPRED.</small>`}
 
 }
 </script>
