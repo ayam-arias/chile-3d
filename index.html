@@ -479,13 +479,6 @@ map.on("load",async()=>{try{REG=await (await fetch("data/regiones.geojson")).jso
   return new maplibregl.Marker({element:el,anchor:"center"}).setLngLat([f.properties.lx,f.properties.ly]).addTo(map)});
  const upd=()=>{const z=map.getZoom(),v=$("bReg").getAttribute("aria-pressed")==="true"&&z>=3.3&&z<5.2;regLabels.forEach(m=>m.getElement().style.display=v?"":"none")};
  map.on("zoom",upd);upd();
- map.on("mousemove","reg-fill",e=>{const id=e.features[0].id;if(regHover!==id){if(regHover!=null)map.setFeatureState({source:"reg",id:regHover},{hover:false});regHover=id;map.setFeatureState({source:"reg",id},{hover:true})}});
- map.on("mouseleave","reg-fill",()=>{if(regHover!=null)map.setFeatureState({source:"reg",id:regHover},{hover:false});regHover=null});
- map.on("click","reg-fill",e=>{if(map.queryRenderedFeatures(e.point).some(f=>f.layer.id.startsWith("hz-")))return;
-  const pr=e.features[0].properties,n=P.filter(p=>p.r===pr.n).length,div=document.createElement("div");div.className="rpop";
-  div.innerHTML=`<b>${esc(pr.f)}</b>${n} hito${n===1?"":"s"} en el atlas${n?`<br><button type="button">Ver sus hitos</button>`:""}`;
-  const pop=new maplibregl.Popup({closeButton:true}).setLngLat(e.lngLat).setDOMContent(div).addTo(map);
-  const b=div.querySelector("button");if(b)b.onclick=()=>{q.value="";REGF=pr.n;render();pop.remove();const bb=new maplibregl.LngLatBounds(),fr=REG.features.find(f=>f.properties.n===pr.n),gm=fr.geometry;(gm.type==="Polygon"?[gm.coordinates]:gm.coordinates).forEach(pl=>pl[0].forEach(c=>bb.extend(c)));map.fitBounds(bb,{padding:60,pitch:CEN?0:40,duration:1800})}});
  $("bReg").onclick=()=>{const v=tog("bReg");["reg-fill","reg-line"].forEach(l=>map.setLayoutProperty(l,"visibility",v?"visible":"none"));upd()};
 });
 
@@ -1292,6 +1285,10 @@ async function regStats(){if(RST||!REG)return RST;
  if(fir.status==="fulfilled")for(const r of fir.value.items){const n=regOf(r[0],r[1]);if(n){S[n].fir++;if(firAge(r)<=24)S[n].fir24++}}
  RST={S,ok:{sis:sis.status==="fulfilled",tsu:tsu.status==="fulfilled",rem:rem.status==="fulfilled",fir:fir.status==="fulfilled"}};return RST}
 
+function regPopup(fr,lngLat){const pr=fr.properties,n=P.filter(p=>p.r===pr.n).length,div=document.createElement("div");div.className="rpop";
+ div.innerHTML=`<b>${esc(pr.f)}</b>${n} hito${n===1?"":"s"} en el atlas${n?`<br><button type="button">Ver sus hitos</button>`:""}`;
+ const pop=new maplibregl.Popup({closeButton:true}).setLngLat(lngLat).setDOMContent(div).addTo(map);hovHide();
+ const b=div.querySelector("button");if(b)b.onclick=()=>{q.value="";REGF=pr.n;render();pop.remove();const bb=new maplibregl.LngLatBounds(),gm=fr.geometry;(gm.type==="Polygon"?[gm.coordinates]:gm.coordinates).forEach(pl=>pl[0].forEach(c=>bb.extend(c)));map.fitBounds(bb,{padding:60,pitch:CEN?0:40,duration:1800})}}
 // ---------- tarjeta flotante ----------
 const HOV=$("hov");let hovKey=null,hovRaf=0,hx=0,hy=0;
 function placeHov(){cancelAnimationFrame(hovRaf);hovRaf=requestAnimationFrame(()=>{const w=HOV.offsetWidth,h=HOV.offsetHeight;let x=hx+22,y=hy-h/2;if(x+w>innerWidth-12)x=hx-w-22;y=Math.max(12,Math.min(innerHeight-h-12,y));HOV.style.left=x+"px";HOV.style.top=y+"px"})}
@@ -1310,9 +1307,20 @@ function hovHide(){HOV.classList.remove("on");hovKey=null}
 map.on("load",()=>{
  const wait=setInterval(()=>{if(!map.getLayer("reg-fill"))return;clearInterval(wait);
   regStats().then(()=>{if(hovKey&&hovKey.startsWith("r:")){const n=hovKey.slice(2);const f=REG.features.find(f=>f.properties.n===n);hovKey=null;if(f)hovShow("r:"+n,regCard(f.properties))}});
-  map.on("mousemove","reg-fill",e=>{if($("bReg").getAttribute("aria-pressed")!=="true")return;if(map.queryRenderedFeatures(e.point).some(f=>f.layer.id.startsWith("hz-"))){hovHide();return}
-   hx=e.originalEvent.clientX;hy=e.originalEvent.clientY;const pr=e.features[0].properties;hovShow("r:"+pr.n,regCard(pr))});
-  map.on("mouseleave","reg-fill",hovHide);map.on("movestart",hovHide)},200)});
+  // detección propia (punto en polígono sobre la coordenada del cursor): robusta con globo y relieve
+  const RIDX=REG.features.map((f,id)=>({f,id,bb:(()=>{const b=[180,90,-180,-90];rings(f).forEach(p=>p[0].forEach(([x,y])=>{b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y)}));return b})()}));
+  const regAt=ll=>{if(!ll)return null;const x=ll.lng,y=ll.lat;for(const r of RIDX){if(x<r.bb[0]||x>r.bb[2]||y<r.bb[1]||y>r.bb[3])continue;if(rings(r.f).some(p=>inRing(x,y,p[0])))return r}return null};
+  let hl=null;const setHL=id=>{if(hl===id)return;if(hl!=null)map.setFeatureState({source:"reg",id:hl},{hover:false});hl=id;if(id!=null)map.setFeatureState({source:"reg",id},{hover:true})};
+  const regOn=()=>$("bReg").getAttribute("aria-pressed")==="true";
+  map.on("mousemove",e=>{if(!regOn()||map.isMoving()){return}
+   const t=e.originalEvent.target;if(t&&t.closest&&t.closest(".maplibregl-marker")){setHL(null);return}
+   if(map.getStyle().layers.some(l=>l.id.startsWith("hz-"))&&map.queryRenderedFeatures(e.point,{layers:map.getStyle().layers.filter(l=>l.id.startsWith("hz-")).map(l=>l.id)}).length){setHL(null);hovHide();return}
+   const r=regAt(e.lngLat);map.getCanvas().style.cursor=r?"pointer":"";
+   if(!r){setHL(null);if(hovKey&&hovKey.startsWith("r:"))hovHide();return}
+   setHL(r.id);hx=e.originalEvent.clientX;hy=e.originalEvent.clientY;hovShow("r:"+r.f.properties.n,regCard(r.f.properties))});
+  map.getCanvas().addEventListener("mouseleave",()=>{setHL(null);hovHide()});map.on("movestart",hovHide);
+  map.on("click",e=>{if(!regOn())return;if(map.getStyle().layers.some(l=>l.id.startsWith("hz-"))&&map.queryRenderedFeatures(e.point,{layers:map.getStyle().layers.filter(l=>l.id.startsWith("hz-")).map(l=>l.id)}).length)return;
+   const r=regAt(e.lngLat);if(!r)return;regPopup(r.f,e.lngLat)})},200)});
 // hitos: vista previa instantánea al pasar el mouse
 markers.forEach((m,i)=>{const el=m.getElement(),p=P[i];
  el.addEventListener("mouseenter",e=>{hx=e.clientX;hy=e.clientY;hovShow("p:"+i,`<h4>${esc(p.n)}</h4><p class="cap" style="margin:2px 0 0">${CAT[p.c]} · Región de ${esc(p.r)}${p.c==="cum"?` · <b>${fmt(p.h)} m</b>`:""}</p><p class="ft" style="margin-top:6px">${esc(p.d||"")}</p>`)});
