@@ -451,7 +451,7 @@ const map=new maplibregl.Map({container:"map",maxPitch:85,...WORLD,
    {id:"lbl",type:"raster",source:"lbl",paint:{"raster-opacity":.85}}],
   terrain:{source:"dem",exaggeration:1.4},
   sky:{"sky-color":"#6fa8d6","horizon-color":"#dbe9f2","fog-color":"#dbe9f2","sky-horizon-blend":.6,"horizon-fog-blend":.5,"fog-ground-blend":.3}}});
-map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"bottom-right");
+window.CHIL3D={map};map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"bottom-right");
 map.addControl(new maplibregl.ScaleControl({unit:"metric"}),"bottom-right");
 // reajusta el lienzo si cambia el tamaño de la ventana, del contenedor o el zoom del navegador (devicePixelRatio)
 {let rz=null;const fit=()=>{clearTimeout(rz);rz=setTimeout(()=>{if($("mapv").style.display!=="none")map.resize()},120)};
