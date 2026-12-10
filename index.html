@@ -343,10 +343,11 @@ let REG=null,regLabels=[],regHover=null;
 map.on("load",async()=>{try{REG=await (await fetch("data/regiones.geojson")).json()}catch(e){return}
  map.addSource("reg",{type:"geojson",data:REG,generateId:true});
  map.addLayer({id:"reg-fill",type:"fill",source:"reg",paint:{"fill-color":"#22d3ee","fill-opacity":["case",["boolean",["feature-state","hover"],false],.18,.02]}},"lbl");
- map.addLayer({id:"reg-line",type:"line",source:"reg",paint:{"line-color":"#e9f7fb","line-width":["interpolate",["linear"],["zoom"],3,.8,7,1.8],"line-opacity":.85,"line-dasharray":[3,2]}});
+ // límites propios solo en la vista general: desde zoom 5 los dibuja la capa de referencia de Esri (más precisa) y se evita la doble división
+ map.addLayer({id:"reg-line",type:"line",source:"reg",maxzoom:5,paint:{"line-color":"#e9f7fb","line-width":1,"line-opacity":["interpolate",["linear"],["zoom"],4.4,.85,5,0]}});
  regLabels=REG.features.map(f=>{const el=document.createElement("div");el.className="rlab";el.innerHTML=`${esc(f.properties.n)}<small>${["","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","RM","XIV","XV","XVI"][f.properties.cod]||""}</small>`;
   return new maplibregl.Marker({element:el,anchor:"center"}).setLngLat([f.properties.lx,f.properties.ly]).addTo(map)});
- const upd=()=>{const z=map.getZoom(),v=$("bReg").getAttribute("aria-pressed")==="true"&&z>=3.3&&z<8.5;regLabels.forEach(m=>m.getElement().style.display=v?"":"none")};
+ const upd=()=>{const z=map.getZoom(),v=$("bReg").getAttribute("aria-pressed")==="true"&&z>=3.3&&z<5.2;regLabels.forEach(m=>m.getElement().style.display=v?"":"none")};
  map.on("zoom",upd);upd();
  map.on("mousemove","reg-fill",e=>{const id=e.features[0].id;if(regHover!==id){if(regHover!=null)map.setFeatureState({source:"reg",id:regHover},{hover:false});regHover=id;map.setFeatureState({source:"reg",id},{hover:true})}});
  map.on("mouseleave","reg-fill",()=>{if(regHover!=null)map.setFeatureState({source:"reg",id:regHover},{hover:false});regHover=null});
