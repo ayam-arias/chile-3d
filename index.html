@@ -6,7 +6,8 @@
 <title>Chil3D · Chile 3D by GeoIAN</title>
 <meta name="description" content="Chile en 3D: cumbres, paisajes y patrimonio, con módulo de gestión del riesgo de desastres (sismos, tsunamis, remociones en masa y aludes).">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=f7155049">
-<link rel="apple-touch-icon" href="assets/favicon.svg?v=f7155049">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=f7155049">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=f7155049">
 <meta name="theme-color" content="#0b1720">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css" rel="stylesheet">
@@ -1261,7 +1262,7 @@ async function hzInc(box){const self=this,p=this.p,b=blockBBox();box.innerHTML=`
 // pantalla de apertura: se retira al cargar el mapa (mínimo 1,8 s) o al tocar
 {const sp=$("splash"),t0=performance.now();let done=false;const out=()=>{if(done)return;done=true;sp.classList.add("out");setTimeout(()=>sp.remove(),900)};
  sp.addEventListener("click",out);addEventListener("keydown",e=>{if(e.key==="Escape"||e.key==="Enter")out()},{once:true});
- map.once("load",()=>setTimeout(out,Math.max(0,1800-(performance.now()-t0))));setTimeout(out,4500)}
+ map.once("load",()=>setTimeout(out,Math.max(0,3000-(performance.now()-t0))));setTimeout(out,6000)}
 
 // ---------- estadísticas por región (se calculan con los catálogos ya descargados) ----------
 const CAPITAL={"Arica y Parinacota":"Arica","Tarapacá":"Iquique","Antofagasta":"Antofagasta","Atacama":"Copiapó","Coquimbo":"La Serena","Valparaíso":"Valparaíso","Metropolitana":"Santiago","O'Higgins":"Rancagua","Maule":"Talca","Ñuble":"Chillán","Biobío":"Concepción","La Araucanía":"Temuco","Los Ríos":"Valdivia","Los Lagos":"Puerto Montt","Aysén":"Coyhaique","Magallanes":"Punta Arenas"};
