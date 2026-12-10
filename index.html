@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chile 3D · Atlas, maquetas y amenazas · GeoIAN</title>
+<title>Chil3D · Chile 3D by GeoIAN</title>
 <meta name="description" content="Chile en 3D: cumbres, paisajes y patrimonio, con módulo de gestión del riesgo de desastres (sismos, tsunamis, remociones en masa y aludes).">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M16 2a10 10 0 0 0-10 10c0 7.5 10 18 10 18s10-10.5 10-18A10 10 0 0 0 16 2z%22 fill=%22%2322d3ee%22/%3E%3Ccircle cx=%2216%22 cy=%2212%22 r=%224%22 fill=%22%23ff8a1f%22/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="apple-touch-icon" href="assets/favicon.svg">
+<meta name="theme-color" content="#0b1720">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css" rel="stylesheet">
 <style>
@@ -99,6 +101,7 @@ footer{padding:8px 16px;font-size:11px;color:var(--mut);border-top:1px solid var
 /* ---------- vista, regiones y música ---------- */
 .vrow{flex-wrap:wrap;gap:6px}
 .vrow .btn{padding:6px 10px}
+#bRotL,#bRotR{width:38px;padding:0!important;justify-content:center}
 .vrow .btn.ghost[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tip{margin:2px 0 0;line-height:1.35}
 .rlab{font:800 10px/1.1 Overpass,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;text-shadow:0 0 3px #000,0 0 6px #000;pointer-events:none;white-space:nowrap;opacity:.9}
@@ -148,25 +151,131 @@ details.met li{margin:3px 0}
  #times{bottom:62px}
 }
 @media(prefers-reduced-motion:reduce){#panel,#dio{transition:none}}
+
+/* =====================================================================
+   VIDRIO · sistema visual tipo iOS (paneles translúcidos, cápsulas y control segmentado)
+   ===================================================================== */
+:root,:root[data-theme=light],:root[data-theme=dark]{--bg:#0f1c26;--ink:#f3f7fb;--mut:rgba(226,235,243,.66);--line:rgba(255,255,255,.12);--acc:#22d3ee;
+ --glass:rgba(18,28,38,.50);--glass-hi:rgba(255,255,255,.10);--glass-bd:rgba(255,255,255,.18);--blur:blur(26px) saturate(185%);
+ --ios:-apple-system,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Overpass,system-ui,sans-serif}
+html,body{font-family:var(--ios);-webkit-font-smoothing:antialiased}
+.glass,#panel,#card,.maplibregl-popup-content{background:var(--glass)!important;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glass-bd)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.04),0 18px 50px rgba(0,0,0,.38)!important;color:var(--ink)}
+#panel{border-radius:26px;width:340px;overflow:hidden}
+#panel header.ph{border:0;padding:14px 16px 6px;text-align:center;position:relative}
+#panel .brand{display:block;width:150px;height:auto;margin:2px auto 0;filter:drop-shadow(0 4px 14px rgba(0,0,0,.35))}
+#panel .by{margin:2px 0 0;font-size:12px;color:var(--mut);letter-spacing:.02em}#panel .by b{color:#ff9f43}
+#toggle{position:absolute;right:12px;top:12px}
+/* control segmentado */
+.seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin:8px 14px 4px;padding:3px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08)}
+.seg button{position:relative;z-index:1;border:0;background:none;color:var(--mut);font:600 13px var(--ios);padding:8px 0;border-radius:11px;cursor:pointer;transition:color .2s}
+.seg button[aria-selected=true]{color:var(--ink)}
+.seg .thumb{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:11px;background:rgba(255,255,255,.18);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 10px rgba(0,0,0,.25);transform:translateX(calc(var(--i,0)*100%));transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+.tab{flex:1;display:flex;flex-direction:column;min-height:0;overflow:auto}
+.tab[hidden]{display:none}
+.ctrl{border:0;padding:10px 16px;gap:10px}
+#t-hitos .ctrl{padding-bottom:6px}
+/* botones de vidrio */
+.btn,.gbtn,.chip,#dio .bar button,.rpop button{font:600 13px var(--ios)!important;color:var(--ink)!important;background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:999px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 8px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .15s,background .2s,box-shadow .2s,opacity .2s;cursor:pointer}
+.btn,.gbtn{min-height:38px;padding:7px 14px}
+.btn:hover,.gbtn:hover,.chip:hover{background:rgba(255,255,255,.18)!important;transform:translateY(-1px)}
+.btn:active,.gbtn:active,.chip:active,#dio .bar button:active{transform:scale(.96)}
+.btn[aria-pressed=true],.chip[aria-pressed=true],.vrow .btn.ghost[aria-pressed=true],#dio .bar button[aria-pressed=true]{background:linear-gradient(180deg,rgba(34,211,238,.42),rgba(47,107,255,.32))!important;border-color:rgba(124,242,255,.55)!important;color:#fff!important}
+.chip[aria-pressed=false]{opacity:.6}
+#tour{background:linear-gradient(180deg,rgba(255,159,67,.55),rgba(255,106,31,.42))!important;border-color:rgba(255,211,138,.6)!important}
+/* campos */
+input[type=search]{border-radius:14px!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.14)!important;color:var(--ink);padding:10px 14px 10px 36px!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9d6e2' stroke-width='2.2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:12px 50%!important;background-size:16px!important}
+input[type=search]::placeholder{color:var(--mut)}
+input[type=range]{accent-color:#22d3ee;height:22px}
+/* lista */
+#list{padding:0 8px 10px}
+#list li{border:0!important;border-radius:14px;margin:2px 0;transition:background .15s,transform .15s}
+#list li:hover,#list li.on{background:rgba(255,255,255,.10)!important;transform:translateX(2px)}
+#list .reg{position:sticky;top:0;z-index:1;margin:6px 0 2px;padding:6px 10px!important;border-radius:10px;background:rgba(15,28,38,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);letter-spacing:.06em;text-transform:uppercase;font-size:11px!important}
+/* créditos plegables */
+details.cred{border-top:1px solid var(--line);padding:8px 16px;font-size:12px;color:var(--mut)}
+details.cred summary{cursor:pointer;list-style:none;font-weight:600}details.cred summary::-webkit-details-marker{display:none}
+details.cred footer{border:0;padding:6px 0 2px;max-height:160px;overflow:auto}
+/* ficha */
+#card{border-radius:26px}#card .x{background:transparent;color:var(--ink)}#card .hero figcaption{background:transparent}
+#card .go3d{background:linear-gradient(180deg,#22d3ee,#2f6bff)!important;border:0!important;color:#fff!important}
+.rk{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)!important;border-radius:16px!important}
+.maplibregl-popup-content{border-radius:16px!important;color:var(--ink)!important;padding:12px 14px!important}
+.maplibregl-popup-tip{display:none}.maplibregl-popup-close-button{color:var(--ink);font-size:18px;right:6px;top:4px}
+.maplibregl-ctrl-group{background:var(--glass)!important;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-radius:14px!important;border:1px solid var(--glass-bd)}
+.maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1)}
+/* tarjeta flotante al pasar el mouse */
+#hov{position:fixed;z-index:8;width:300px;border-radius:22px;padding:14px 16px;pointer-events:none;opacity:0;transform:translateY(6px) scale(.98);transition:opacity .14s,transform .14s;font-size:13px}
+#hov.on{opacity:1;transform:none}
+#hov h4{margin:0;font:700 18px/1.15 var(--ios);display:flex;align-items:center;gap:8px}
+#hov .rn{font:800 11px var(--ios);padding:3px 8px;border-radius:999px;background:linear-gradient(180deg,rgba(34,211,238,.5),rgba(47,107,255,.4));color:#fff}
+#hov .cap{color:var(--mut);margin:2px 0 10px}
+#hov .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#hov .kp div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:7px 8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+#hov .kp b{display:block;font:700 17px var(--ios);font-variant-numeric:tabular-nums}#hov .kp span{font-size:10.5px;color:var(--mut);line-height:1.15;display:block}
+#hov .bars{display:flex;align-items:flex-end;gap:4px;height:46px;margin:10px 0 2px}
+#hov .bars i{flex:1;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#ff9f43,#ff4d5e);min-height:2px;transition:height .3s}
+#hov .bl{display:flex;justify-content:space-between;font-size:10px;color:var(--mut)}
+#hov .ft{margin-top:8px;font-size:12px;color:var(--mut)}#hov .ft b{color:var(--ink)}
+#hov.pt{width:auto;max-width:260px;padding:10px 14px}
+/* maqueta: barras y panel de amenazas como vidrio claro */
+#dio .bar{background:rgba(255,255,255,.42)!important;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 10px 30px rgba(0,0,0,.15)!important}
+#dio .bar button{color:#13242e!important;background:rgba(255,255,255,.35)!important;border-color:rgba(255,255,255,.7)!important}
+#dio .bar button[aria-pressed=true]{color:#fff!important}
+#dio #hz,#dio #dtop button,#dio #dtop .lbl{border-radius:20px!important;background:rgba(255,255,255,.55)!important;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.7);color:#13242e}
+#dio #hz *{--ink:#13242e;--mut:#4a5a64;--line:rgba(0,0,0,.12)}
+/* pantalla de apertura */
+#splash{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:radial-gradient(1200px 700px at 50% 40%,rgba(34,211,238,.18),transparent 60%),rgba(6,12,18,.72);
+ -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);transition:opacity .8s,visibility .8s;cursor:pointer}
+#splash.out{opacity:0;visibility:hidden}
+#splash .sp-in{text-align:center;padding:34px 46px 26px;border-radius:34px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 30px 80px rgba(0,0,0,.45);animation:spin .9s cubic-bezier(.2,1.2,.4,1) both}
+#splash img{width:min(420px,78vw);height:auto;animation:float 3.5s ease-in-out infinite}
+#splash h2{margin:6px 0 0;font:700 28px var(--ios);letter-spacing:.02em;color:#fff}
+#splash p{margin:2px 0 14px;font:600 14px var(--ios);color:#ff9f43;letter-spacing:.12em;text-transform:uppercase}
+#splash .sp-bar{display:block;width:180px;height:4px;margin:0 auto 10px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden}
+#splash .sp-bar i{display:block;height:100%;width:40%;border-radius:4px;background:linear-gradient(90deg,#22d3ee,#2f6bff);animation:load 1.2s ease-in-out infinite}
+#splash small{color:rgba(255,255,255,.55);font-size:12px}
+@keyframes spin{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes float{50%{transform:translateY(-6px)}}
+@keyframes load{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+@media(prefers-reduced-motion:reduce){#splash .sp-in,#splash img,#splash .sp-bar i{animation:none}}
+#dio.night .bar{background:rgba(16,28,44,.55)!important;border-color:rgba(255,255,255,.15)}#dio.night .bar button{color:#e6eef5!important;background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.18)!important}
+@media(max-width:700px){#panel{border-radius:26px 26px 0 0;width:auto}#hov{display:none}#panel .brand{width:120px}}
 </style>
 </head>
 <body>
 <!-- ================= VISTA 1: MAPA DE CHILE ================= -->
 <div id="mapv">
  <div id="map" role="application" aria-label="Mapa 3D de Chile"></div>
- <aside id="panel">
-  <header>
-   <button id="toggle" class="btn ghost" aria-label="Expandir o contraer panel">☰</button>
-   <h1>Chile <span>3D</span></h1>
-   <p class="sub">Cumbres más altas por región, paisajes y sitios patrimoniales. Cada hito tiene ficha, archivo de imágenes y maqueta 3D.</p>
+ <aside id="panel" class="glass">
+  <header class="ph">
+   <button id="toggle" class="gbtn" aria-label="Expandir o contraer panel">☰</button>
+   <img class="brand" src="assets/chil3d-logo.svg" alt="Chil3D: Chile 3D" width="150" height="55">
+   <p class="by">Atlas, maquetas y amenazas · <b>by GeoIAN</b></p>
   </header>
-  <div class="ctrl">
+  <nav class="seg" role="tablist" aria-label="Secciones del panel">
+   <button role="tab" id="tb-hitos" aria-controls="t-hitos" aria-selected="true">Hitos</button>
+   <button role="tab" id="tb-mapa" aria-controls="t-mapa" aria-selected="false">Mapa</button>
+   <button role="tab" id="tb-amen" aria-controls="t-amen" aria-selected="false">Amenazas</button>
+   <i class="thumb" aria-hidden="true"></i>
+  </nav>
+  <section class="tab" id="t-hitos" role="tabpanel" aria-labelledby="tb-hitos">
+   <div class="ctrl">
    <input id="q" type="search" placeholder="Buscar volcán, región, sitio…" aria-label="Buscar">
    <div class="chips" id="chips">
     <button class="chip" data-c="cum" aria-pressed="true"><i class="dot" style="background:var(--cum)"></i>Cumbres</button>
     <button class="chip" data-c="nat" aria-pressed="true"><i class="dot" style="background:var(--nat)"></i>Naturales</button>
     <button class="chip" data-c="ant" aria-pressed="true"><i class="dot" style="background:var(--ant)"></i>Antrópicos</button>
    </div>
+   </div>
+   <ul id="list"></ul>
+  </section>
+  <section class="tab" id="t-mapa" role="tabpanel" aria-labelledby="tb-mapa" hidden>
+   <div class="ctrl">
    <div class="row"><label for="ex">Relieve</label><input id="ex" type="range" min="1" max="3" step="0.1" value="1.4"><output id="exv">1,4×</output></div>
    <div class="row">
     <button class="btn" id="tour">▶ Recorrido</button>
@@ -177,15 +286,19 @@ details.met li{margin:3px 0}
     <button class="btn ghost" id="bPlaneta" title="Ver el planeta completo de frente, sin inclinación">🌍 Planeta</button>
     <button class="btn ghost" id="bGlobo" aria-pressed="true" title="Alterna entre globo terráqueo y mapa plano">🌐 Globo</button>
     <button class="btn ghost" id="bCen" aria-pressed="false" title="Vista vertical desde arriba, con el norte hacia arriba">⬇ Cenital</button>
-    <button class="btn ghost" id="bRotL" title="Girar 45° a la izquierda" aria-label="Girar a la izquierda">⟲</button>
-    <button class="btn ghost" id="bRotR" title="Girar 45° a la derecha" aria-label="Girar a la derecha">⟳</button>
    </div>
    <div class="row vrow">
     <button class="chip" id="bReg" aria-pressed="true"><i class="dot" style="background:#22d3ee"></i>Regiones</button>
     <button class="btn ghost" id="bMus" aria-pressed="false" title="Música según la zona que estás viendo">♪ Música</button>
+    <button class="btn ghost" id="bRotL" title="Girar 45° a la izquierda" aria-label="Girar a la izquierda">⟲</button>
+    <button class="btn ghost" id="bRotR" title="Girar 45° a la derecha" aria-label="Girar a la derecha">⟳</button>
     <span id="zona" class="mini"></span>
    </div>
    <p class="mini tip">Arrastra para mover · rueda para acercar · <b>clic derecho</b> o <b>Ctrl + arrastrar</b> para girar e inclinar · en móvil, dos dedos.</p>
+   </div>
+  </section>
+  <section class="tab" id="t-amen" role="tabpanel" aria-labelledby="tb-amen" hidden>
+   <div class="ctrl">
    <div class="hzp">
     <div class="row"><b class="hzt">Amenazas</b><span id="hzsrc" class="mini"></span></div>
     <div class="chips" id="hzchips">
@@ -199,12 +312,22 @@ details.met li{margin:3px 0}
     <div class="row" id="mrow" hidden><label for="mmin">Sismos M ≥</label><input id="mmin" type="range" min="5" max="8.5" step="0.5" value="6.5"><output id="mminv">6,5</output></div>
     <div id="hzleg" class="mini"></div>
    </div>
-  </div>
-  <ul id="list"></ul>
-  <footer>DEM: AWS Terrain Tiles (SRTM 30 m). Imagen: Esri World Imagery. Textos e imágenes: Wikipedia y Wikimedia Commons. Amenazas: USGS ComCat, NOAA NCEI, NASA COOLR y FIRMS, SENAPRED (Visor Chile Preparado). <b>Modelo informativo: no reemplaza las cartas oficiales del SHOA, SERNAGEOMIN ni SENAPRED.</b><br>
+   </div>
+  </section>
+  <details class="cred"><summary>ⓘ Fuentes y créditos</summary><footer>DEM: AWS Terrain Tiles (SRTM 30 m). Imagen: Esri World Imagery. Textos e imágenes: Wikipedia y Wikimedia Commons. Amenazas: USGS ComCat, NOAA NCEI, NASA COOLR y FIRMS, SENAPRED (Visor Chile Preparado). <b>Modelo informativo: no reemplaza las cartas oficiales del SHOA, SERNAGEOMIN ni SENAPRED.</b><br>
    <b>GeoIAN</b> · <a href="https://github.com/ayam-arias" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/in/ian-arias-carrasco/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://ayam-arias.github.io" target="_blank" rel="noopener">Portafolio</a><br>
-   <span class="disc">Paleta inspirada en fach.mil.cl; sitio personal sin vínculo oficial con la FACH.</span></footer>
+   <span class="disc">Paleta inspirada en fach.mil.cl; sitio personal sin vínculo oficial con la FACH.</span></footer></details>
  </aside>
+ <div id="hov" class="glass" aria-hidden="true"></div>
+ <div id="splash" role="dialog" aria-label="Chil3D">
+  <div class="sp-in">
+   <img src="assets/chil3d-logo.svg" alt="Chil3D" width="420" height="154">
+   <h2>Chile 3D</h2>
+   <p>by GeoIAN</p>
+   <span class="sp-bar" aria-hidden="true"><i></i></span>
+   <small>Toca para entrar</small>
+  </div>
+ </div>
  <article id="card" aria-live="polite"></article>
 </div>
 
@@ -361,7 +484,7 @@ map.on("load",async()=>{try{REG=await (await fetch("data/regiones.geojson")).jso
 
 
 const list=$("list"),card=$("card"),q=$("q"),on={cum:true,nat:true,ant:true};let sel=-1,REGF=null;
-const markers=P.map((p,i)=>{const el=document.createElement("div");el.className="mk "+p.c;if(p.c!=="cum")el.style.background=`var(--${p.c})`;el.title=p.n;
+const markers=P.map((p,i)=>{const el=document.createElement("div");el.className="mk "+p.c;if(p.c!=="cum")el.style.background=`var(--${p.c})`;el.setAttribute("aria-label",p.n);el.setAttribute("role","button");
  el.addEventListener("click",e=>{e.stopPropagation();go(i)});return new maplibregl.Marker({element:el,anchor:p.c==="cum"?"bottom":"center"}).setLngLat([p.lon,p.lat]).addTo(map)});
 function render(){const t=q.value.trim().toLowerCase();let last="",html=REGF?`<li class="reg" style="display:flex;justify-content:space-between;align-items:center">Región de ${esc(REGF)}<button type="button" class="chip" id="regx" aria-label="Quitar filtro de región">✕ Quitar filtro</button></li>`:"";
  P.forEach((p,i)=>{const vis=on[p.c]&&(!REGF||p.r===REGF)&&(!t||(p.n+" "+p.r+" "+CAT[p.c]).toLowerCase().includes(t));markers[i].getElement().style.display=vis?"":"none";if(!vis)return;
@@ -1126,6 +1249,67 @@ async function hzInc(box){const self=this,p=this.p,b=blockBBox();box.innerHTML=`
  <p class="st">${fi.length?`Polígonos de recurrencia (SENAPRED): ${Object.entries(cnt).map(([k,v])=>`${esc(k)} ${v}`).join(" · ")}`:"Sin polígonos de recurrencia de incendios en este bloque"} · focos FIRMS en el bloque: <b>${hot.length}</b>${hot.length?` (${recent} en 24 h)`:""}.</p>
  ${fj.status!=="fulfilled"?`<p class="mini">Los focos FIRMS aparecerán cuando el workflow genere <code>data/incendios.json</code>.</p>`:`<p class="mini">Fuente FIRMS: ${esc(SRC.fir)}.</p>`}
  <small>La recurrencia histórica proviene del Visor Chile Preparado (SENAPRED, 2024). Los focos son detecciones térmicas VIIRS de 375 m de NASA FIRMS, actualizadas cada hora por GitHub Actions; no confirman un incendio. Fuente oficial en emergencias: CONAF y SENAPRED.</small>`}
+
+
+// =====================================================================
+// INTERFAZ: pestañas, pantalla de apertura y tarjetas instantáneas al pasar el mouse
+// =====================================================================
+{const tabs=["hitos","mapa","amen"],seg=document.querySelector(".seg");
+ const show=k=>{tabs.forEach((t,i)=>{const on=t===k;$("tb-"+t).setAttribute("aria-selected",on);$("tb-"+t).tabIndex=on?0:-1;$("t-"+t).hidden=!on;if(on)seg.style.setProperty("--i",i)})};
+ tabs.forEach((t,i)=>{$("tb-"+t).onclick=()=>show(t);$("tb-"+t).onkeydown=e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(d){const n=tabs[(i+d+3)%3];show(n);$("tb-"+n).focus()}}});
+ show("hitos")}
+// pantalla de apertura: se retira al cargar el mapa (mínimo 1,8 s) o al tocar
+{const sp=$("splash"),t0=performance.now();let done=false;const out=()=>{if(done)return;done=true;sp.classList.add("out");setTimeout(()=>sp.remove(),900)};
+ sp.addEventListener("click",out);addEventListener("keydown",e=>{if(e.key==="Escape"||e.key==="Enter")out()},{once:true});
+ map.once("load",()=>setTimeout(out,Math.max(0,1800-(performance.now()-t0))));setTimeout(out,4500)}
+
+// ---------- estadísticas por región (se calculan con los catálogos ya descargados) ----------
+const CAPITAL={"Arica y Parinacota":"Arica","Tarapacá":"Iquique","Antofagasta":"Antofagasta","Atacama":"Copiapó","Coquimbo":"La Serena","Valparaíso":"Valparaíso","Metropolitana":"Santiago","O'Higgins":"Rancagua","Maule":"Talca","Ñuble":"Chillán","Biobío":"Concepción","La Araucanía":"Temuco","Los Ríos":"Valdivia","Los Lagos":"Puerto Montt","Aysén":"Coyhaique","Magallanes":"Punta Arenas"};
+const ROM=["","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","RM","XIV","XV","XVI"];
+const rings=f=>(f.geometry.type==="Polygon"?[f.geometry.coordinates]:f.geometry.coordinates);
+function inRing(x,y,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[xi,yi]=r[i],[xj,yj]=r[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+function areaKm2(f){let A=0;const R=6371.0088,rd=Math.PI/180;for(const poly of rings(f)){poly.forEach((ring,ri)=>{let a=0;for(let i=0;i<ring.length-1;i++){const[x1,y1]=ring[i],[x2,y2]=ring[i+1];a+=(x2-x1)*rd*(2+Math.sin(y1*rd)+Math.sin(y2*rd))}A+=(ri?-1:1)*Math.abs(a*R*R/2)})}return A}
+let RST=null;
+async function regStats(){if(RST||!REG)return RST;
+ const F=REG.features.map(f=>{const bb=[180,90,-180,-90];rings(f).forEach(p=>p[0].forEach(([x,y])=>{bb[0]=Math.min(bb[0],x);bb[1]=Math.min(bb[1],y);bb[2]=Math.max(bb[2],x);bb[3]=Math.max(bb[3],y)}));return{f,bb,n:f.properties.n}});
+ // asigna un punto a su región; los puntos en el mar (sismos y run-ups) van a la región de la misma latitud más cercana
+ const regOf=(lat,lon)=>{for(const r of F){if(lon<r.bb[0]||lon>r.bb[2]||lat<r.bb[1]||lat>r.bb[3])continue;if(rings(r.f).some(p=>inRing(lon,lat,p[0])))return r.n}
+  if(lon<-78||lon>-64)return null;let best=null,bd=1e9;for(const r of F)if(lat>=r.bb[1]&&lat<=r.bb[3]){const d=Math.max(0,r.bb[0]-lon,lon-r.bb[2]);if(d<bd){bd=d;best=r.n}}return bd<3.5?best:null};
+ const S={};F.forEach(r=>S[r.n]={area:areaKm2(r.f),sis:0,dec:[0,0,0,0,0,0],big:null,tsu:new Set(),tmax:null,fir:0,fir24:0,rem:0,cum:null,hit:P.filter(p=>p.r===r.n)});
+ F.forEach(r=>{const c=S[r.n].hit.filter(p=>p.c==="cum").sort((a,b)=>b.h-a.h)[0];S[r.n].cum=c||null});
+ const [sis,tsu,rem,fir]=await Promise.allSettled([loadSis(),loadTsu(),loadRem(),loadFir()]);
+ if(sis.status==="fulfilled"){const seen=new Set();for(const e of [...sis.value.q,...sis.value.g]){const key=e[0].toFixed(3)+e[4];if(seen.has(key))continue;seen.add(key);const n=regOf(e[1],e[2]);if(!n)continue;const st=S[n];
+  if(e[4]>=6&&e[0]>=1973){st.sis++;st.dec[Math.min(5,Math.max(0,Math.floor((e[0]-1970)/10)))]++}if(!st.big||e[4]>st.big[4])st.big=e}}
+ if(tsu.status==="fulfilled")for(const r of tsu.value.ru){if(r[6]||r[4]<1||r[1]<1900)continue;const n=regOf(r[2],r[3]);if(!n)continue;S[n].tsu.add(r[0]);if(!S[n].tmax||r[4]>S[n].tmax[4])S[n].tmax=r}
+ if(rem.status==="fulfilled")for(const r of rem.value){if(!r[0]||r[0]<2007)continue;const n=regOf(r[1],r[2]);if(n)S[n].rem++}
+ if(fir.status==="fulfilled")for(const r of fir.value.items){const n=regOf(r[0],r[1]);if(n){S[n].fir++;if(firAge(r)<=24)S[n].fir24++}}
+ RST={S,ok:{sis:sis.status==="fulfilled",tsu:tsu.status==="fulfilled",rem:rem.status==="fulfilled",fir:fir.status==="fulfilled"}};return RST}
+
+// ---------- tarjeta flotante ----------
+const HOV=$("hov");let hovKey=null,hovRaf=0,hx=0,hy=0;
+function placeHov(){cancelAnimationFrame(hovRaf);hovRaf=requestAnimationFrame(()=>{const w=HOV.offsetWidth,h=HOV.offsetHeight;let x=hx+22,y=hy-h/2;if(x+w>innerWidth-12)x=hx-w-22;y=Math.max(12,Math.min(innerHeight-h-12,y));HOV.style.left=x+"px";HOV.style.top=y+"px"})}
+function countUp(root){root.querySelectorAll("[data-n]").forEach(el=>{const v=+el.dataset.n,dec=+(el.dataset.d||0),t0=performance.now();const tick=now=>{const k=Math.min(1,(now-t0)/380),e=1-(1-k)**3;el.textContent=(v*e).toLocaleString("es-CL",{maximumFractionDigits:dec,minimumFractionDigits:dec});if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)})}
+const kp=(n,l,d=0)=>`<div><b data-n="${n}" data-d="${d}">0</b><span>${l}</span></div>`;
+function regCard(pr){const R=RST&&RST.S[pr.n],hit=P.filter(p=>p.r===pr.n);
+ let h=`<h4><span class="rn">${ROM[pr.cod]||""}</span>${esc(pr.n)}</h4><p class="cap">Capital regional: <b>${esc(CAPITAL[pr.n]||"")}</b></p>`;
+ if(!R)return h+`<div class="kp">${kp(hit.length,"hitos")}</div><p class="ft">Cargando catálogos de amenazas…</p>`;
+ const mx=Math.max(1,...R.dec);
+ h+=`<div class="kp">${kp(hit.length,"hitos en el atlas")}${kp(Math.round(R.area/1000),"mil km² aprox.")}${kp(R.sis,"sismos M≥6 desde 1973")}${kp(R.tsu.size,"tsunamis con ola ≥1 m")}${kp(R.fir,"focos FIRMS 7 días")}${kp(R.rem,"remociones desde 2007")}</div>
+ <div class="bars" title="Sismos M≥6 por década">${R.dec.map(v=>`<i style="height:${Math.round(4+v/mx*42)}px" title="${v}"></i>`).join("")}</div><div class="bl"><span>1970</span><span>sismos M≥6 por década</span><span>2020</span></div>
+ <p class="ft">${R.big?`Mayor sismo: <b>M ${nf(R.big[4],1)}</b> (${Math.floor(R.big[0])})`:""}${R.tmax?` · ola máx. <b>${nf(R.tmax[4],1)} m</b> (${R.tmax[1]})`:""}${R.cum?`<br>Cumbre: <b>${esc(R.cum.n)}</b> ${fmt(R.cum.h)} m`:""}${R.fir24?`<br>🔥 <b>${R.fir24}</b> focos en las últimas 24 h`:""}<br>Clic para ver sus hitos</p>`;
+ return h}
+function hovShow(key,html){if(hovKey!==key){hovKey=key;HOV.innerHTML=html;HOV.classList.toggle("pt",key.startsWith("p:"));countUp(HOV)}HOV.classList.add("on");placeHov()}
+function hovHide(){HOV.classList.remove("on");hovKey=null}
+map.on("load",()=>{
+ const wait=setInterval(()=>{if(!map.getLayer("reg-fill"))return;clearInterval(wait);
+  regStats().then(()=>{if(hovKey&&hovKey.startsWith("r:")){const n=hovKey.slice(2);const f=REG.features.find(f=>f.properties.n===n);hovKey=null;if(f)hovShow("r:"+n,regCard(f.properties))}});
+  map.on("mousemove","reg-fill",e=>{if($("bReg").getAttribute("aria-pressed")!=="true")return;if(map.queryRenderedFeatures(e.point).some(f=>f.layer.id.startsWith("hz-"))){hovHide();return}
+   hx=e.originalEvent.clientX;hy=e.originalEvent.clientY;const pr=e.features[0].properties;hovShow("r:"+pr.n,regCard(pr))});
+  map.on("mouseleave","reg-fill",hovHide);map.on("movestart",hovHide)},200)});
+// hitos: vista previa instantánea al pasar el mouse
+markers.forEach((m,i)=>{const el=m.getElement(),p=P[i];
+ el.addEventListener("mouseenter",e=>{hx=e.clientX;hy=e.clientY;hovShow("p:"+i,`<h4>${esc(p.n)}</h4><p class="cap" style="margin:2px 0 0">${CAT[p.c]} · Región de ${esc(p.r)}${p.c==="cum"?` · <b>${fmt(p.h)} m</b>`:""}</p><p class="ft" style="margin-top:6px">${esc(p.d||"")}</p>`)});
+ el.addEventListener("mouseleave",hovHide)});
 
 }
 </script>
