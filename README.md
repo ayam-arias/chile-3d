@@ -8,6 +8,11 @@ Mapa web 3D de Chile con 47 hitos: la cumbre más alta de cada región, paisajes
 
 ## Funciones
 - Mapa 3D de Chile sobre DEM con imagen satelital, buscador, filtros y recorrido por las cumbres.
+- **Globo terráqueo manipulable** (MapLibre GL JS 5): se gira e inclina con clic derecho o Ctrl + arrastrar, tiene botones de giro ±45° y alterna con mapa plano.
+- **Vista cenital**: vista vertical con el norte arriba y la rotación bloqueada; se mantiene al volar a cada hito.
+- **16 regiones de Chile** con límites, nombre y número romano. Al hacer clic en una región se filtran sus hitos.
+- **Música según la zona observada**: composición original generada en tiempo real con instrumentos sintetizados. Altiplano: quena, charango y bombo. Desierto: quena y viento. Norte Chico: charango. Centro: guitarra de tonada en 6/8. Sur: marimba, lluvia y aves. Patagonia: acordeón en vals y viento. Rapa Nui: ukelele y olas.
+- **Vegetación por bioma en la maqueta**: sin bosque en el desierto de Atacama ni en la puna (solo oasis y tola o yareta), cactáceas en el Norte Chico, bosque esclerófilo en el centro, bosque siempreverde con araucarias en el sur, lenga en Patagonia y matorral en la estepa. En modo satélite, el verdor se filtra por tono para descartar lagunas y relaves turquesa.
 - Ficha por hito con resumen e imagen de Wikipedia y archivo de Wikimedia Commons (filtro de imágenes anteriores a 1980).
 - Maqueta 3D: DEM con ortoimagen, corte geológico, bosque 3D, ríos por acumulación de flujo D8, luz según la hora y sonido ambiente.
 - **Capas de amenaza en el mapa:** sismos (USGS, filtro de magnitud, color por profundidad), run-ups de tsunami (NOAA NCEI), remociones en masa (NASA COOLR), focos de calor activos (NASA FIRMS), volcanes y puntos de encuentro por tsunami (SENAPRED), con ventana emergente por evento.
@@ -47,9 +52,11 @@ La cascada de datos es: `data/*.json` del repositorio → API en vivo → aviso.
 - SENAPRED se consulta en vivo desde el navegador (sus servicios permiten CORS).
 
 ## Stack
-MapLibre GL JS 4.7.1 · Three.js r128 · Python 3.12 (biblioteca estándar) · GitHub Actions · GitHub Pages.
+MapLibre GL JS 5.24.1 · Three.js r128 · Python 3.12 (biblioteca estándar) · GitHub Actions · GitHub Pages.
 
 ## Referencias
+- Luebert, F., & Pliscoff, P. (2006). *Sinopsis bioclimática y vegetacional de Chile*. Editorial Universitaria.
+- Max F. Findel. (2021). *Chile map GeoJSON* [Conjunto de datos, CC0, basado en OpenStreetMap]. https://github.com/maxfindel/chile-map-geojson
 - Aki, K. (1965). Maximum likelihood estimate of b in the formula log N = a − bM and its confidence limits. *Bulletin of the Earthquake Research Institute*, 43, 237–239.
 - Gardner, J. K., & Knopoff, L. (1974). Is the sequence of earthquakes in Southern California, with aftershocks removed, Poissonian? *Bulletin of the Seismological Society of America*, 64(5), 1363–1367.
 - Imaizumi, F., Hayakawa, Y. S., Hotta, N., Tsunetaka, H., Ohsaka, O., & Tsuchiya, S. (2017). Relationship between the accumulation of sediment storage and debris-flow characteristics in a debris-flow initiation zone, Ohya landslide body, Japan. *Natural Hazards and Earth System Sciences*, 17, 1923–1938.
