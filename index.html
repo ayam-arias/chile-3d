@@ -174,6 +174,7 @@ details.met li{margin:3px 0}
     <button class="btn ghost" id="home">Chile</button>
    </div>
    <div class="row vrow" role="group" aria-label="Vista del mapa">
+    <button class="btn ghost" id="bPlaneta" title="Ver el planeta completo de frente, sin inclinación">🌍 Planeta</button>
     <button class="btn ghost" id="bGlobo" aria-pressed="true" title="Alterna entre globo terráqueo y mapa plano">🌐 Globo</button>
     <button class="btn ghost" id="bCen" aria-pressed="false" title="Vista vertical desde arriba, con el norte hacia arriba">⬇ Cenital</button>
     <button class="btn ghost" id="bRotL" title="Girar 45° a la izquierda" aria-label="Girar a la izquierda">⟲</button>
@@ -306,8 +307,8 @@ const TERR="https://s3.amazonaws.com/elevation-tiles-prod/terrarium/";
 // VISTA 1 · MAPA DE CHILE (MapLibre)
 // =====================================================================
 const DEMSRC=()=>({type:"raster-dem",tiles:[TERR+"{z}/{x}/{y}.png"],encoding:"terrarium",tileSize:256,maxzoom:15,attribution:"DEM: AWS Terrain Tiles"});
-const HOME={center:[-71.0,-36.5],zoom:3.6,pitch:35,bearing:-10};
-const WORLD={center:[-62,-22],zoom:1.55,pitch:0,bearing:0};
+const HOME={center:[-71.0,-36.5],zoom:3.6,pitch:0,bearing:0};
+const WORLD={center:[-68,-28],zoom:2.05,pitch:0,bearing:0};
 const map=new maplibregl.Map({container:"map",maxPitch:85,...WORLD,
  style:{version:8,sources:{
   sat:{type:"raster",tiles:[ESRI+"World_Imagery/MapServer/tile/{z}/{y}/{x}"],tileSize:256,maxzoom:19,attribution:"Imagen © Esri, Maxar, Airbus, USGS"},
@@ -328,7 +329,7 @@ map.addControl(new maplibregl.ScaleControl({unit:"metric"}),"bottom-right");
 // ---------- vista del mapa: globo, cenital y giro ----------
 let CEN=false,PROJ="globe";
 map.on("style.load",()=>{try{map.setProjection({type:PROJ})}catch(e){}});
-map.once("load",()=>{if(!location.hash)setTimeout(()=>map.flyTo({...HOME,duration:3500,essential:true}),700)});
+$("bPlaneta").onclick=()=>{stopTour();sel=-1;card.style.display="none";render();if(PROJ!=="globe")$("bGlobo").click();map.flyTo({...WORLD,duration:2500,essential:true})};
 $("bGlobo").onclick=()=>{PROJ=PROJ==="globe"?"mercator":"globe";try{map.setProjection({type:PROJ})}catch(e){}$("bGlobo").setAttribute("aria-pressed",PROJ==="globe");$("bGlobo").textContent=PROJ==="globe"?"🌐 Globo":"▭ Plano"};
 function setCen(v){CEN=v;$("bCen").setAttribute("aria-pressed",v);
  if(v){map.easeTo({pitch:0,bearing:0,duration:900});map.setMaxPitch(0);map.dragRotate.disable();map.touchZoomRotate.disableRotation();map.keyboard.disableRotation()}
