@@ -99,7 +99,7 @@ footer{padding:8px 16px;font-size:11px;color:var(--mut);border-top:1px solid var
 /* ---------- vista, regiones y música ---------- */
 .vrow{flex-wrap:wrap;gap:6px}
 .vrow .btn{padding:6px 10px}
-.btn[aria-pressed="true"]{background:var(--ink,#13242e);color:#fff}
+.vrow .btn.ghost[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tip{margin:2px 0 0;line-height:1.35}
 .rlab{font:800 10px/1.1 Overpass,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;text-shadow:0 0 3px #000,0 0 6px #000;pointer-events:none;white-space:nowrap;opacity:.9}
 .rlab small{display:block;font-weight:600;font-size:9px;letter-spacing:.04em;opacity:.85}
@@ -321,6 +321,10 @@ const map=new maplibregl.Map({container:"map",maxPitch:85,...WORLD,
   sky:{"sky-color":"#6fa8d6","horizon-color":"#dbe9f2","fog-color":"#dbe9f2","sky-horizon-blend":.6,"horizon-fog-blend":.5,"fog-ground-blend":.3}}});
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"bottom-right");
 map.addControl(new maplibregl.ScaleControl({unit:"metric"}),"bottom-right");
+// reajusta el lienzo si cambia el tamaño de la ventana, del contenedor o el zoom del navegador (devicePixelRatio)
+{let rz=null;const fit=()=>{clearTimeout(rz);rz=setTimeout(()=>{if($("mapv").style.display!=="none")map.resize()},120)};
+ if(window.ResizeObserver)new ResizeObserver(fit).observe($("map"));addEventListener("resize",fit);
+ const dpr=()=>{const mq=matchMedia(`(resolution: ${devicePixelRatio}dppx)`);mq.addEventListener("change",()=>{fit();dpr()},{once:true})};dpr();map.once("load",fit)}
 // ---------- vista del mapa: globo, cenital y giro ----------
 let CEN=false,PROJ="globe";
 map.on("style.load",()=>{try{map.setProjection({type:PROJ})}catch(e){}});
