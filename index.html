@@ -195,6 +195,13 @@ input[type=range]{accent-color:#22d3ee;height:22px}
 #list li{border:0!important;border-radius:14px;margin:2px 0;transition:background .15s,transform .15s}
 #list li:hover,#list li.on{background:rgba(255,255,255,.10)!important;transform:translateX(2px)}
 #list .reg{position:sticky;top:0;z-index:1;margin:6px 0 2px;padding:6px 10px!important;border-radius:10px;background:rgba(15,28,38,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);letter-spacing:.06em;text-transform:uppercase;font-size:11px!important}
+/* barras de desplazamiento finas y translúcidas (Windows/Chrome y Firefox) */
+#panel *,#card,#hz{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+#panel ::-webkit-scrollbar,#card::-webkit-scrollbar{width:8px;height:8px}
+#panel ::-webkit-scrollbar-track,#card::-webkit-scrollbar-track{background:transparent}
+#panel ::-webkit-scrollbar-thumb,#card::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+#panel ::-webkit-scrollbar-thumb:hover,#card::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.32);background-clip:padding-box}
+#panel ::-webkit-scrollbar-button,#card::-webkit-scrollbar-button{display:none}
 /* créditos plegables */
 details.cred{border-top:1px solid var(--line);padding:8px 16px;font-size:12px;color:var(--mut)}
 details.cred summary{cursor:pointer;list-style:none;font-weight:600}details.cred summary::-webkit-details-marker{display:none}
