@@ -8,7 +8,8 @@ import json
 import sys
 from pathlib import Path
 
-from shapely.geometry import mapping, shape
+from shapely import affinity
+from shapely.geometry import LineString, Point, mapping, shape
 
 CORTE = "2026-12-22"
 SALIDA = Path(__file__).resolve().parent.parent / "data" / "los_bronces.json"
@@ -35,6 +36,35 @@ def capa(carpeta, nombre, campos, tol=0.0, filtro=None):
     return {"type": "FeatureCollection", "features": salida}
 
 
+def muestras_extra(ruta):
+    """Muestras del Gobierno de Santiago del 4-12-2026, ubicadas de forma aproximada por kilómetro del cauce."""
+    pts = [(p["km_ini"], p["km_fin"], shape(f["geometry"])) for f in ruta["features"] for p in [f["properties"]]]
+    salida = []
+    for punto, km, mn in (("Río Mapocho en El Arrayán", 37.3, 18.772), ("Río Mapocho en Quinta Normal", 62.0, 14.446)):
+        a, b, g = next(t for t in pts if t[0] <= km <= t[1])
+        q = g.interpolate((km - a) / (b - a), normalized=True)
+        salida.append({"type": "Feature", "geometry": {"type": "Point", "coordinates": redondea([q.x, q.y])}, "properties": {
+            "fecha": "2026-12-04", "punto": punto, "mn_mgl": mn, "veces_mn": round(mn / 0.2, 1), "tipo": "Cauce o captación",
+            "fuente": "Gobierno de Santiago, vía Duplos (19-12-2026)", "ubicacion": "Aproximada"}})
+    return salida
+
+
+def oceano():
+    """Franja de mar a menos de 15 km de la desembocadura del Maipo, recortada con la costa de data/regiones.geojson.
+
+    Esa costa está generalizada y avanza unos 2 km sobre el mar en la desembocadura: se retrae 0,022 grados para compensarlo."""
+    boca, k = Point(-71.632, -33.616), 0.8328  # k = cos(latitud)
+    tierra = [shape(f["geometry"]).buffer(-0.022) for f in json.loads((SALIDA.parent / "regiones.geojson").read_text(encoding="utf-8"))["features"]]
+    zona = affinity.scale(boca.buffer(15 / 111.2, 48), 1 / k, 1, origin=boca)
+    for t in tierra:
+        zona = zona.difference(t)
+    partes = sorted(getattr(zona, "geoms", [zona]), key=lambda g: g.area)
+    d = 11 / 111.2 * 0.7071
+    flecha = LineString([(boca.x, boca.y), (boca.x - d / k, boca.y + d)])
+    return {"type": "FeatureCollection", "features": [
+        {"type": "Feature", "geometry": json.loads(json.dumps(mapping(g))), "properties": {"c": c}} for g, c in ((partes[-1].simplify(0.0005), "zona"), (flecha, "rumbo"))]}
+
+
 def en_mina(_, f):
     x, y = f["geometry"]["coordinates"]
     return MINA[0] <= x <= MINA[2] and MINA[1] <= y <= MINA[3]
@@ -56,6 +86,10 @@ def main():
         "perfil": [[float(f["properties"]["km"]), float(f["properties"]["cota_m"])]
                    for f in json.loads((c / "hitos_km.geojson").read_text(encoding="utf-8"))["features"]],
     }
+    d["muestras"]["features"] += muestras_extra(d["ruta"])
+    d["oceano"] = oceano()
+    for f in d["oceano"]["features"]:
+        f["geometry"]["coordinates"] = redondea(f["geometry"]["coordinates"])
     # el perfil suma los extremos de tramo, que son los puntos notables del cauce
     extremos = [(p["km_ini"], p["cota_ini"]) for p in (f["properties"] for f in d["ruta"]["features"])]
     ult = d["ruta"]["features"][-1]["properties"]

@@ -30,10 +30,10 @@ Mapa web 3D de Chile con 52 hitos: la cumbre más alta de cada región, paisajes
 
 ## Casos: Los Bronces y el río Mapocho
 Pestaña **Casos**, con enlace directo `#caso-los-bronces`. Situación al 22-12-2026.
-- **Mapa:** ruta del agua por tramos (104 km), seis descargas, siete muestras, agua del tranque Pérez Caldera en 13 fechas, plantas de agua potable, faena, estaciones DGA, áreas protegidas y glaciares. Cada elemento muestra su fuente.
+- **Mapa:** ruta del agua por tramos (104 km), seis descargas, nueve muestras, agua del tranque Pérez Caldera en 13 fechas, plantas de agua potable, faena, estaciones DGA, áreas protegidas y glaciares. Cada elemento muestra su fuente.
 - **Línea de tiempo** del 28-10 al 22-12-2026 y recorrido de la cámara río abajo.
 - **Gráficos:** superficie y cotas del tranque, manganeso frente a la norma de riego, perfil del cauce y comparador Sentinel-2.
-- **Aguas abajo:** humedal del Maipo y migración de la gaviota de Franklin. La línea hasta el mar y la ruta migratoria son esquemáticas.
+- **Aguas abajo:** humedal del Maipo, migración de la gaviota de Franklin y zona de influencia del río en el mar (sin contaminación confirmada). La línea hasta el mar y la ruta migratoria son esquemáticas.
 - **Maqueta 3D:** escenario "Los Bronces" en los hitos de la mina y de Los Almendros.
 
 `data/los_bronces.json` se genera con `scripts/caso_los_bronces.py` a partir de las capas GeoJSON del estudio. No se actualiza con el cron. Es un trabajo independiente con datos públicos; no es un documento oficial.
