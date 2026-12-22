@@ -168,10 +168,10 @@ html,body{font-family:var(--ios);-webkit-font-smoothing:antialiased}
 #panel .by{margin:2px 0 0;font-size:12px;color:var(--mut);letter-spacing:.02em}#panel .by b{color:#ff9f43}
 #toggle{position:absolute;right:12px;top:12px}
 /* control segmentado */
-.seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin:8px 14px 4px;padding:3px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08)}
+.seg{position:relative;display:grid;grid-template-columns:repeat(4,1fr);margin:8px 14px 4px;padding:3px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08)}
 .seg button{position:relative;z-index:1;border:0;background:none;color:var(--mut);font:600 13px var(--ios);padding:8px 0;border-radius:11px;cursor:pointer;transition:color .2s}
 .seg button[aria-selected=true]{color:var(--ink)}
-.seg .thumb{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:11px;background:rgba(255,255,255,.18);
+.seg .thumb{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/4);border-radius:11px;background:rgba(255,255,255,.18);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 10px rgba(0,0,0,.25);transform:translateX(calc(var(--i,0)*100%));transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
 .tab{flex:1;display:flex;flex-direction:column;min-height:0;overflow:auto}
 .tab[hidden]{display:none}
@@ -235,6 +235,31 @@ details.cred footer{border:0;padding:6px 0 2px;max-height:160px;overflow:auto}
 #dio .bar button[aria-pressed=true]{color:#fff!important}
 #dio #hz,#dio #dtop button,#dio #dtop .lbl{border-radius:20px!important;background:rgba(255,255,255,.55)!important;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.7);color:#13242e}
 #dio #hz *{--ink:#13242e;--mut:#4a5a64;--line:rgba(0,0,0,.12)}
+/* ---------- CASOS · Los Bronces ---------- */
+.caso{padding:10px 16px 16px;display:grid;gap:12px;font-size:13px;line-height:1.45}
+.caso h2{margin:0;font:700 19px/1.15 var(--ios)}.caso h3{margin:6px 0 0;font:700 14px var(--ios)}.caso p{margin:0}
+.caso #lbKm:empty{display:none}.caso .est{justify-self:start;font:700 11px var(--ios);padding:3px 9px;border-radius:999px;background:#ff9f43;color:#13242e}
+.caso .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.caso .kp div{background:rgba(255,255,255,.07);border-radius:12px;padding:7px 8px}
+.caso .kp b{display:block;font:700 17px var(--ios);font-variant-numeric:tabular-nums}.caso .kp span{display:block;font-size:11px;line-height:1.2;color:var(--mut)}
+.caso .chips .chip{padding:5px 10px;min-height:34px}
+.caso svg{width:100%;height:auto;display:block}.caso svg text{font:10.5px var(--ios);fill:var(--mut)}.caso svg .v{fill:var(--ink);font-weight:600}
+.caso input[type=range]{width:100%}.caso .fch{display:flex;align-items:center;gap:8px}.caso .fch output{font-weight:700;flex:1}
+.caso ol{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+.caso ol button{width:100%;text-align:left;font:13px/1.35 var(--ios);color:var(--ink);background:none;border:0;border-radius:10px;padding:7px 8px;cursor:pointer;display:grid;grid-template-columns:48px 1fr;gap:6px}
+.caso ol button:hover,.caso ol button:focus-visible{background:rgba(255,255,255,.10)}.caso ol b{font-variant-numeric:tabular-nums}
+.caso ol .fut{opacity:.38}
+.caso details summary{cursor:pointer;font-weight:600;padding:4px 0}.caso details p,.caso details ul{margin:4px 0;color:var(--mut)}.caso details ul{padding-left:18px}.caso details a{color:#7fe3f2}
+.caso .pts{margin:0;padding-left:18px;display:grid;gap:4px}
+.ad{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/5;background:#0d1c24;touch-action:pan-y}
+.ad img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ad .d{clip-path:inset(0 0 0 var(--x,50%))}
+.ad i{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;background:#fff}
+.ad span{position:absolute;top:8px;background:rgba(10,20,28,.82);color:#fff;font:600 12px var(--ios);padding:3px 8px;border-radius:8px}
+.ad input{position:absolute;inset:0;width:100%!important;height:100%!important;opacity:0;cursor:ew-resize;margin:0}
+.ad:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.lbl-lb{font:700 11px/1.2 var(--ios);color:#fff;background:rgba(10,20,28,.8);padding:3px 7px;border-radius:7px;white-space:nowrap;pointer-events:none}
+.lbl-lb small{font-weight:500;opacity:.85}
+.avz{width:20px;height:20px;border-radius:50%;background:#22d3ee;border:3px solid #fff;box-shadow:0 0 0 6px rgba(34,211,238,.3)}
 /* pantalla de apertura */
 #splash{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:radial-gradient(1200px 700px at 50% 40%,rgba(34,211,238,.18),transparent 60%),rgba(6,12,18,.72);
  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);transition:opacity .8s,visibility .8s;cursor:pointer}
@@ -269,6 +294,7 @@ details.cred footer{border:0;padding:6px 0 2px;max-height:160px;overflow:auto}
    <button role="tab" id="tb-hitos" aria-controls="t-hitos" aria-selected="true">Hitos</button>
    <button role="tab" id="tb-mapa" aria-controls="t-mapa" aria-selected="false">Mapa</button>
    <button role="tab" id="tb-amen" aria-controls="t-amen" aria-selected="false">Amenazas</button>
+   <button role="tab" id="tb-casos" aria-controls="t-casos" aria-selected="false">Casos</button>
    <i class="thumb" aria-hidden="true"></i>
   </nav>
   <section class="tab" id="t-hitos" role="tabpanel" aria-labelledby="tb-hitos">
@@ -322,6 +348,7 @@ details.cred footer{border:0;padding:6px 0 2px;max-height:160px;overflow:auto}
    </div>
    </div>
   </section>
+  <section class="tab" id="t-casos" role="tabpanel" aria-labelledby="tb-casos" hidden><div class="caso" id="caso" aria-live="off"></div></section>
   <details class="cred"><summary>ⓘ Fuentes y créditos</summary><footer>DEM: AWS Terrain Tiles (SRTM 30 m). Imagen: Esri World Imagery. Textos e imágenes: Wikipedia y Wikimedia Commons. Amenazas: USGS ComCat, NOAA NCEI, NASA COOLR y FIRMS, SENAPRED (Visor Chile Preparado). <b>Modelo informativo: no reemplaza las cartas oficiales del SHOA, SERNAGEOMIN ni SENAPRED.</b><br>
    <b>GeoIAN</b> · <a href="https://github.com/ayam-arias" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/in/ian-arias-carrasco/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://ayam-arias.github.io" target="_blank" rel="noopener">Portafolio</a><br>
    <span class="disc">Paleta inspirada en fach.mil.cl; sitio personal sin vínculo oficial con la FACH.</span></footer></details>
@@ -350,7 +377,7 @@ details.cred footer{border:0;padding:6px 0 2px;max-height:160px;overflow:auto}
  <div id="compass" aria-hidden="true"><i></i><b>N</b></div>
  <div id="dload"><div id="dmsg">Cargando…</div></div>
  <nav class="bar" id="hazb" aria-label="Escenarios de amenaza">
-  <button data-z="none" aria-pressed="true">Sin amenaza</button><button data-z="lad">⛰ Laderas</button><button data-z="alu">〰 Aluviones</button><button data-z="ava">❄ Aludes</button><button data-z="tsu">🌊 Tsunami</button><button data-z="sis">◉ Sismicidad</button><button data-z="inc">🔥 Incendios</button><button data-z="snp">🏛 SENAPRED</button>
+  <button data-z="none" aria-pressed="true">Sin amenaza</button><button data-z="lad">⛰ Laderas</button><button data-z="alu">〰 Aluviones</button><button data-z="ava">❄ Aludes</button><button data-z="tsu">🌊 Tsunami</button><button data-z="sis">◉ Sismicidad</button><button data-z="inc">🔥 Incendios</button><button data-z="snp">🏛 SENAPRED</button><button data-z="bro" id="zBro" hidden>🧪 Los Bronces</button>
  </nav>
  <aside id="hz" aria-live="polite" hidden></aside>
  <nav class="bar" id="times" aria-label="Hora del día">
@@ -422,6 +449,9 @@ const P=[
 {n:"Volcán Lautaro",r:"Magallanes",c:"cum",lat:-49.019,lon:-73.504,h:3623,b:250,q:"Volcán Lautaro",d:"Volcán activo cubierto de hielo en el Campo de Hielo Sur, junto al glaciar Pío XI.",s:"Marca Chile (2022)."},
 {n:"Torres del Paine",r:"Magallanes",c:"nat",lat:-50.975,lon:-72.99,h:2600,b:300,q:"Torres del Paine",d:"Agujas de granito del macizo del Paine; Reserva de la Biosfera.",s:"CONAF."},
 {n:"Glaciar Grey",r:"Magallanes",c:"nat",lat:-51.00,lon:-73.22,h:50,b:340,q:"Glaciar Grey",d:"Lengua del Campo de Hielo Sur que termina en el lago Grey; indicador del retroceso glaciar.",s:"CONAF."},
+{n:"Mina Los Bronces · Tranque Pérez Caldera",z:13,mz:13.2,lb:1,r:"Metropolitana",c:"ant",lat:-33.2125,lon:-70.334,h:2540,b:20,q:"Mina Los Bronces",d:"Mina de cobre a rajo abierto en la cordillera de Lo Barnechea. Desde el 25 de noviembre de 2026 es el origen de las descargas que llegaron al río Mapocho.",s:"SMA; Sernageomin."},
+{n:"Río Mapocho en Los Almendros",z:12,mz:12.6,lb:1,r:"Metropolitana",c:"nat",lat:-33.318,lon:-70.415,h:966,b:60,q:"Río Mapocho",d:"Estación de la DGA donde se midió el manganeso del río durante la emergencia de Los Bronces, a 32,7 km de cauce desde la mina.",s:"DGA, estación 05722002-3."},
+{n:"Humedal Río Maipo",z:14,mz:13,r:"Valparaíso",c:"nat",lat:-33.618,lon:-71.622,h:0,b:60,q:"Humedal del río Maipo",d:"Santuario de la Naturaleza de 60,3 hectáreas en la desembocadura del Maipo (2020). Recibe miles de aves migratorias, como la gaviota de Franklin.",s:"Decreto 1 de 2020, Ministerio del Medio Ambiente. Ubicación aproximada."},
 {n:"Cabo de Hornos",r:"Magallanes",c:"nat",lat:-55.958,lon:-67.218,h:400,b:200,q:"Cabo de Hornos",d:"Extremo austral de América, Parque Nacional y Reserva de la Biosfera.",s:"CONAF."}
 ];
 const CAT={cum:"Cumbre más alta de la región",nat:"Lugar natural",ant:"Sitio antrópico / patrimonial"};
@@ -537,8 +567,9 @@ function drawGal(items){const g=card.querySelector(".gal"),hint=card.querySelect
 
 async function go(i,dur){
  const p=P[i];sel=i;render();
- const z=p.c==="cum"?11.8:p.c==="nat"?12.6:15.6;
+ const z=p.mz||(p.c==="cum"?11.8:p.c==="nat"?12.6:15.6);
  map.flyTo({center:[p.lon,p.lat],zoom:z,pitch:CEN?0:(p.c==="ant"?60:72),bearing:CEN?0:p.b,duration:dur||4500,essential:true});
+ if(p.lb){acerca(true);map.once("moveend",asienta)}
  galFilter="all";
  card.innerHTML=`<button class="x" aria-label="Cerrar">×</button><figure class="hero" hidden><img alt=""><figcaption></figcaption></figure>
  <div class="in"><h2>${esc(p.n)}</h2><div class="meta">${CAT[p.c]} · Región de ${esc(p.r)}</div>
@@ -1064,8 +1095,8 @@ const km=(A,n)=>nf(n*A.cell/1000,1)+" km";
 function disposeObj(o){o.traverse(x=>{x.geometry&&x.geometry.dispose();if(x.material){(Array.isArray(x.material)?x.material:[x.material]).forEach(m=>{m.map&&m.map.dispose();m.dispose()})}})}
 
 const HZ3={mode:"none",want:null,p:null,ov:null,plane:null,qg:null,qp:null,H:null,cam:null,
- reset(p){this.p=p;this.H=null;this.setMode("none");if(this.qg){R.scene.remove(this.qg);disposeObj(this.qg);this.qg=null;this.qp=null}},
- onBuild(){if(this.want){const w=this.want;this.want=null;const sea=DIO.an.water.some(v=>v===2);this.setMode(w==="auto"?(sea?"tsu":"alu"):w,true)}else if(this.mode!=="none")this.setMode(this.mode,true)},
+ reset(p){this.p=p;this.H=null;$("zBro").hidden=!p.lb;this.setMode("none");if(this.qg){R.scene.remove(this.qg);disposeObj(this.qg);this.qg=null;this.qp=null}},
+ onBuild(){if(this.want){const w=this.want;this.want=null;const sea=DIO.an.water.some(v=>v===2);this.setMode(w==="auto"?(this.p.lb?"bro":sea?"tsu":"alu"):w,true)}else if(this.mode!=="none")this.setMode(this.mode,true)},
  clear(){const r=R;if(this.ov){r.group.remove(this.ov);this.ov.material.map.dispose();this.ov.material.dispose();this.ov=null}
   if(this.plane){r.group.remove(this.plane);this.plane.geometry.dispose();this.plane.material.dispose();this.plane=null}
   if(this.pg){r.group.remove(this.pg);disposeObj(this.pg);this.pg=null}r.onFrame=null},
@@ -1074,7 +1105,7 @@ const HZ3={mode:"none",want:null,p:null,ov:null,plane:null,qg:null,qp:null,H:nul
   if(this.qg)this.qg.visible=m==="sis";
   if(m!=="sis"&&this.cam){R.controls.maxDistance=420;R.tw={a:R.camera.position.clone(),b:R.home.clone(),ta:R.controls.target.clone(),tb:this.cam,t0:performance.now(),d:1300};this.cam=null}
   const box=$("hz");if(m==="none"||!DIO||!DIO.an){box.hidden=true;return}box.hidden=false;
-  ({lad:hzLad,alu:hzAlu,ava:hzAva,tsu:hzTsu,sis:hzSis,inc:hzInc,snp:hzSnp})[m].call(this,box)}};
+  ({lad:hzLad,alu:hzAlu,ava:hzAva,tsu:hzTsu,sis:hzSis,inc:hzInc,snp:hzSnp,bro:hzBro})[m].call(this,box)}};
 $("hazb").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&R)HZ3.setMode(b.dataset.z)});
 
 function hzLad(box){const A=DIO.an,cnt=[0,0,0,0];let land=0;
@@ -1253,12 +1284,201 @@ async function hzInc(box){const self=this,p=this.p,b=blockBBox();box.innerHTML=`
 
 
 // =====================================================================
+// CASO · Los Bronces y el río Mapocho (data/los_bronces.json, situación al 22-12-2026)
+// =====================================================================
+const loadLB=()=>once("lb",()=>getJSON("data/los_bronces.json",20000));
+const LBX="https://experience.arcgis.com/experience/5776ccd09f9143e8924338ddcd4cdea9";
+const LBC=["#7f0010","#a50f15","#cb181d","#ef3b2c","#f16913","#fd8d3c","#fdae6b","#fdd49e"]; // un color por tramo, de la mina a Santiago
+const fD=s=>{const[,m,d]=s.split("-");return +d+" "+["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][m-1]};
+const DAY0=Date.UTC(2026,9,28),dayS=n=>new Date(DAY0+n*864e5).toISOString().slice(0,10),dayN=s=>Math.round((Date.parse(s)-DAY0)/864e5);
+const LBMAX=dayN("2026-12-22");
+const espejoEn=(D,f)=>{let i=-1;D.espejo.features.forEach((e,k)=>{const p=e.properties;if(p.fecha<=f&&(i<0||p.fecha>D.espejo.features[i].properties.fecha||p.sensor.includes("Sentinel-1")))i=k});return i};
+const sens=s=>s.includes("Sentinel-1")?"radar Sentinel-1":"óptico Sentinel-2";
+const mnC=v=>v>=50?"#7a1fa2":v>=20?"#b04fd0":"#d9a3ea";
+// línea única de la ruta con distancia por el cauce (km)
+function lbLinea(D){if(D.linea)return D.linea;const L=[];for(const f of D.ruta.features){const c=f.geometry.coordinates,p=f.properties,s=[0];for(let i=1;i<c.length;i++)s.push(s[i-1]+hav(c[i-1][1],c[i-1][0],c[i][1],c[i][0]));
+  const T=s[s.length-1]||1;c.forEach((q,i)=>{const k=+p.km_ini+(p.km_fin-p.km_ini)*s[i]/T;if(!L.length||k>L[L.length-1][2])L.push([q[0],q[1],k])})}return D.linea=L}
+function lbEn(L,k){let a=0,b=L.length-1;while(b-a>1){const m=(a+b)>>1;L[m][2]<=k?a=m:b=m}const u=clamp((k-L[a][2])/(L[b][2]-L[a][2]||1),0,1);return[lerp(L[a][0],L[b][0],u),lerp(L[a][1],L[b][1],u)]}
+
+// en globo, MapLibre no fija la cota del centro al acercarse y la cámara queda bajo el relieve: se usa el mapa plano de cerca y se vuelve al globo al alejarse
+let cerca=false;const acerca=v=>{if(v===cerca)return;cerca=v;try{map.setProjection({type:v?"mercator":PROJ})}catch(e){}};
+map.on("zoomend",()=>{if(cerca&&map.getZoom()<8.5)acerca(false)});
+const asienta=()=>{let n=0;const t=setInterval(()=>{if(++n>12){clearInterval(t);return}if(map.isMoving())return;const c=map.getCenter(),h=map.queryTerrainElevation(c);if(h!=null&&Math.abs(map.transform.elevation-h)>80)map.jumpTo({center:[c.lng+1e-6,c.lat]});else if(h!=null)clearInterval(t)},300)};
+
+const cierraPop=()=>document.querySelectorAll(".maplibregl-popup-close-button").forEach(b=>b.click());
+const BRO={D:null,on:false,day:LBMAX,mk:[],fly:null,play:null,
+ capas:{ruta:["Ruta del agua","#ef3b2c",["ruta0","ruta"]],eventos:["Descargas","#ff4d5e",["eventos"]],muestras:["Muestras","#7a1fa2",["muestras"]],espejo:["Agua del tranque","#22d3ee",["espejo","espejoL"]],plantas:["Agua potable","#2f8cff",["plantas"]],
+  instalaciones:["Faena minera","#c9d1d8",["instalaciones"]],estaciones:["Estaciones DGA","#14b8a6",["estaciones"]],areas:["Áreas protegidas","#3fae5a",["areas","areasL"]],glaciares:["Glaciares","#bfefff",["glaciares"]],mar:["Hasta el mar","#fff3b0",["mar","marP"]],aves:["Ruta de las gaviotas","#ffffff",["aves","avesP"]]},
+ vis:{ruta:1,eventos:1,muestras:1,espejo:1,plantas:1,instalaciones:0,estaciones:0,areas:0,glaciares:0,mar:1,aves:0},
+ pop:{
+  ruta:p=>`<b>${esc(p.tramo)}</b><br>Km ${nf(p.km_ini)} a ${nf(p.km_fin)} · ${nf(p.largo_km)} km<br>Baja de ${fmt(p.cota_ini)} a ${fmt(p.cota_fin)} m (pendiente ${nf(p.pend_pct)} %)<br><small>${esc(p.fuente)}</small>`,
+  eventos:p=>`<b>${esc(p.n)}. ${esc(p.titulo)}</b><br>${fD(p.fecha)}${p.hora?" · "+esc(p.hora):""}<br>${esc(p.detalle)}${p.ph?`<br>pH ${esc(p.ph)}`:""}<br><small>Ubicación: ${esc(p.ubicacion)}<br>${esc(p.fuente)}</small>`,
+  muestras:p=>`<b>${esc(p.punto)}</b><br>${fD(p.fecha)} · ${esc(p.tipo)}<br>Manganeso <b>${nf(p.mn_mgl,2)} mg/L</b>${p.tipo.includes("Efluente")?"":` (${fmt(p.veces_mn)} veces la norma de riego)`}${p.cu_mgl!=null?`<br>Cobre ${nf(p.cu_mgl,2)} mg/L`:""}${p.ph!=null?`<br>pH ${nf(p.ph,1)}`:""}<br><small>Ubicación: ${esc(p.ubicacion)}<br>${esc(p.fuente)}</small>`,
+  espejo:p=>`<b>Tranque Pérez Caldera: ${nf(p.ha)} ha de agua</b><br>${fD(p.fecha)} · ${sens(p.sensor)}<br>Rango ${nf(p.ha_min)} a ${nf(p.ha_max)} ha<br><small>${esc(p.metodo)}. ${esc(p.fuente)}</small>`,
+  plantas:p=>`<b>${esc(p.nombre)}</b><br>Fuente: ${esc(p.fuente_agua)}<br>${esc(p.situacion)}<br><small>${esc(p.fuente)}</small>`,
+  instalaciones:p=>`<b>${esc(p.nombre)}</b><br>${esc(p.tipo)} · ${esc(p.estado)}<br><small>${esc(p.fuente)}</small>`,
+  estaciones:p=>`<b>${esc(p.nombre)}</b><br>Código ${esc(p.codigo)} · ${fmt(p.cota_m)} m s.n.m.<br>${esc(p.tipo)}<br><small>${esc(p.fuente)}</small>`,
+  areas:p=>`<b>${esc(p.nombre.replace(" (SN)",""))}</b><br>${esc(p.norma)} (${esc(p.anio)}) · ${fmt(p.ha_decreto)} ha<br><small>${esc(p.fuente)}</small>`,
+  mar:p=>`<b>${esc(p.t)}</b><br>${esc(p.d)}<br><small>${esc(p.f)}</small>`,aves:p=>`<b>${esc(p.t)}</b><br>${esc(p.d)}<br><small>${esc(p.f)}</small>`,
+  glaciares:p=>`<b>${p.nombre==="S/N"?"Glaciar sin nombre":esc(p.nombre)}</b><br>${esc(p.clase)} · ${nf(p.km2,2)} km²<br><small>${esc(p.fuente)}</small>`},
+ // aguas abajo: puntos conocidos unidos por líneas esquemáticas (no es el trazado del río) y ruta migratoria referencial
+ abajo(D){const f=lbLinea(D),fin=f[f.length-1],L=(c,p)=>({type:"Feature",geometry:{type:"LineString",coordinates:c},properties:p}),HU=[-71.625,-33.616],CO=[-71.0222,-33.7111],PR=[-105,49];
+  const esq={t:"Tramo esquemático hasta el mar",d:"Une el fin de la ruta medida, la junta con el Maipo y la desembocadura. No sigue el trazado real del río.",f:"Elaboración propia"};
+  D.mar=fc([L([fin.slice(0,2),CO,HU],esq),pt(...CO,{t:"El Mapocho llega al Maipo",d:"Desde aquí el agua sigue por el Maipo hasta el océano.",f:"Coordenada: Wikipedia, Río Mapocho"}),
+   pt(...HU,{t:"Santuario Humedal Río Maipo",d:"60,3 hectáreas en la desembocadura, entre Santo Domingo y San Antonio. Más de 190 especies de aves dependen del humedal. Lo administra Fundación Cosmos.",f:"Decreto 1 de 2020, Ministerio del Medio Ambiente; Austerra Society (2026). Ubicación aproximada"})]);
+  const r=Math.PI/180,v=([x,y])=>[Math.cos(y*r)*Math.cos(x*r),Math.cos(y*r)*Math.sin(x*r),Math.sin(y*r)],a=v(PR),b=v(HU),w=Math.acos(a[0]*b[0]+a[1]*b[1]+a[2]*b[2]),arc=[];
+  for(let i=0;i<=60;i++){const t=i/60,p=Math.sin((1-t)*w)/Math.sin(w),q=Math.sin(t*w)/Math.sin(w),z=[0,1,2].map(j=>p*a[j]+q*b[j]);arc.push([Math.atan2(z[1],z[0])/r,Math.asin(z[2])/r])}
+  const g={t:"Migración de la gaviota de Franklin",d:"Leucophaeus pipixcan se reproduce sobre todo en Canadá y Estados Unidos y viaja más de 15.000 km. La línea une origen y destino: no es la ruta real, que es más larga.",f:"Austerra Society (2026)"};
+  D.aves=fc([L(arc,g),pt(...PR,{...g,t:"Zona de reproducción (referencial)"})])},
+ ids(k){return this.capas[k][2].map(i=>"hz-lb-"+i)},
+ // rombo numerado de cada descarga
+ rombo(n){const c=document.createElement("canvas");c.width=c.height=60;const g=c.getContext("2d");g.translate(30,30);g.beginPath();g.moveTo(0,-26);g.lineTo(26,0);g.lineTo(0,26);g.lineTo(-26,0);g.closePath();g.fillStyle="#d3122b";g.fill();g.lineWidth=4;g.strokeStyle="#fff";g.stroke();
+  g.fillStyle="#fff";g.font="700 24px sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(n,0,1);return g.getImageData(0,0,60,60)},
+ async capasMapa(){const D=this.D;if(map.getSource("lb-ruta"))return;if(!mapReady)await new Promise(r=>map.once("load",r));if(map.getSource("lb-ruta"))return;
+  D.ruta.features.forEach((f,i)=>f.properties.c=LBC[i]);D.espejo.features.forEach((f,i)=>f.properties.i=i);D.muestras.features.forEach(f=>f.properties.c=mnC(f.properties.veces_mn));
+  this.abajo(D);for(const k in this.capas)map.addSource("lb-"+k,{type:"geojson",data:D[k]});
+  D.eventos.features.forEach(f=>map.addImage("lb-r"+f.properties.n,this.rombo(f.properties.n),{pixelRatio:2}));
+  const A=(id,src,type,o)=>map.addLayer({id:"hz-lb-"+id,source:"lb-"+src,type,...o}),pto=(c,r=5)=>({paint:{"circle-radius":r,"circle-color":c,"circle-stroke-color":"#fff","circle-stroke-width":1.5}});
+  A("areas","areas","fill",{paint:{"fill-color":"#3fae5a","fill-opacity":.2}});A("areasL","areas","line",{paint:{"line-color":"#7be495","line-width":1.5}});
+  A("glaciares","glaciares","fill",{paint:{"fill-color":"#bfefff","fill-opacity":.6,"fill-outline-color":"#2f8cff"}});
+  A("espejo","espejo","fill",{paint:{"fill-color":"#22d3ee","fill-opacity":.6}});A("espejoL","espejo","line",{paint:{"line-color":"#fff","line-width":1.5}});
+  const lay={layout:{"line-cap":"round","line-join":"round"}};
+  A("ruta0","ruta","line",{...lay,paint:{"line-color":"#fff","line-opacity":.85,"line-width":["interpolate",["linear"],["zoom"],8,3.5,14,9]}});
+  A("ruta","ruta","line",{...lay,paint:{"line-color":["get","c"],"line-width":["interpolate",["linear"],["zoom"],8,2,14,6]}});
+  A("mar","mar","line",{filter:["==",["geometry-type"],"LineString"],paint:{"line-color":"#fff3b0","line-width":2.5,"line-dasharray":[2,2]}});A("marP","mar","circle",{filter:["==",["geometry-type"],"Point"],...pto("#2e9e5b",7)});
+  A("aves","aves","line",{filter:["==",["geometry-type"],"LineString"],paint:{"line-color":"#fff","line-width":2.5,"line-dasharray":[1.5,2]}});A("avesP","aves","circle",{filter:["==",["geometry-type"],"Point"],...pto("#ffb066",6)});
+  A("instalaciones","instalaciones","circle",pto("#5b6a72",4));A("estaciones","estaciones","circle",pto("#14b8a6"));A("plantas","plantas","circle",pto("#2f8cff",7));
+  A("muestras","muestras","circle",{paint:{"circle-radius":["case",["==",["get","tipo"],"Efluente industrial"],8,["interpolate",["linear"],["get","mn_mgl"],3,6,16,13]],"circle-color":["get","c"],"circle-stroke-color":"#fff","circle-stroke-width":1.5}});
+  A("eventos","eventos","symbol",{layout:{"icon-image":["concat","lb-r",["get","n"]],"icon-allow-overlap":true,"icon-ignore-placement":true}});
+  const todos=Object.keys(this.capas).flatMap(k=>this.ids(k)),hit=e=>map.queryRenderedFeatures(e.point,{layers:todos.filter(l=>map.getLayoutProperty(l,"visibility")!=="none")})[0];
+  map.on("click",e=>{if(!this.on)return;const f=hit(e);if(!f)return;const k=f.source.slice(3);new maplibregl.Popup({closeButton:true,maxWidth:"290px"}).setLngLat(f.geometry.type==="Point"?f.geometry.coordinates:e.lngLat).setHTML(this.pop[k](f.properties)).addTo(map)});
+  let ov=false;map.on("mousemove",e=>{if(!this.on||map.isMoving())return;const h=!!hit(e);if(h)map.getCanvas().style.cursor="pointer";else if(ov)map.getCanvas().style.cursor="";ov=h});
+  const L=lbLinea(D),kmL=(k,t,a="left")=>[...lbEn(L,k),t,"km "+nf(k),a];
+  this.mk=[kmL(0,"Origen estimado"),[-70.3414,-33.2095,"Tranque Pérez Caldera","","right"],kmL(27.03,"Nace el Mapocho","top"),kmL(32.72,"Los Almendros","bottom"),[-70.479575,-33.363186,"Planta San Enrique","","bottom-right"],[-71.0222,-33.7111,"Junta con el Maipo","","top"],[-71.625,-33.616,"Humedal Río Maipo","","left"]].map(([x,y,t,s,a])=>{const el=document.createElement("div");el.className="lbl-lb";el.innerHTML=esc(t)+(s?` <small>${s}</small>`:"");
+   return new maplibregl.Marker({element:el,anchor:a,offset:a==="left"?[16,0]:a==="right"?[-16,0]:a==="top"?[0,20]:[0,-14]}).setLngLat([x,y])});
+  map.on("zoom",()=>this.etiquetas())},
+ etiquetas(){const v=this.on&&map.getZoom()>=8;const z=v?(map.getZoom()>=10.3?2:1):0;if(z!==this.et){this.et=z;this.mk.forEach((m,i)=>z&&(i!==4||z>1)?m.addTo(map):m.remove())}},
+ pinta(){for(const k in this.capas)this.ids(k).forEach(l=>map.getLayer(l)&&map.setLayoutProperty(l,"visibility",this.on&&this.vis[k]?"visible":"none"));this.etiquetas()},
+ fecha(n){this.day=n;const D=this.D,f=dayS(n),i=espejoEn(D,f),e=i>=0?D.espejo.features[i].properties:null;
+  if(map.getLayer("hz-lb-eventos")){["eventos","muestras"].forEach(k=>map.setFilter("hz-lb-"+k,["<=",["get","fecha"],f]));["espejo","espejoL"].forEach(k=>map.setFilter("hz-lb-"+k,["==",["get","i"],i]))}
+  const b=$("caso");if(!b.firstElementChild)return;b.querySelector("#lbR").value=n;b.querySelector("#lbF").textContent=fD(f)+" 2026";
+  b.querySelector("#lbH").innerHTML=e?`Agua en el tranque: <b>${nf(e.ha)} ha</b> (${sens(e.sensor)}, ${fD(e.fecha)})`:"";
+  b.querySelectorAll("ol button").forEach(x=>x.classList.toggle("fut",x.dataset.f>f));
+  const g=b.querySelector("#lbCur");if(g){const x=this.xE(n);g.setAttribute("x1",x);g.setAttribute("x2",x)}},
+ async ver(vuela=true){this.on=true;cierraPop();const b=$("lbVer");await this.capasMapa();this.pinta();this.fecha(this.day);if(b){b.textContent="Ocultar del mapa";b.setAttribute("aria-pressed",true)}
+  if(vuela){card.style.display="none";stopTour();const m=innerWidth<=700;map.fitBounds([[-70.6,-33.43],[-70.24,-33.13]],{padding:m?{top:30,bottom:innerHeight*.5,left:20,right:20}:{top:50,bottom:50,left:380,right:60},pitch:CEN?0:45,bearing:0,duration:3000,essential:true})}
+  if(innerWidth<=700)$("panel").classList.remove("min");
+  try{history.replaceState(null,"","#caso-los-bronces")}catch(e){}},
+ oculta(){this.alto();cierraPop();this.on=false;this.pinta();$("lbVer").textContent="Ver en el mapa";$("lbVer").setAttribute("aria-pressed",false);try{history.replaceState(null,"",location.pathname)}catch(e){}},
+ // recorrido de la cámara río abajo, de la mina a la planta San Enrique
+ alto(){if(this.fly){cancelAnimationFrame(this.fly.raf);this.fly.m.remove();this.fly=null;const b=$("lbRio");if(b)b.textContent="▶ Recorrer el río";$("lbKm").textContent=""}if(this.play){clearInterval(this.play);this.play=null;$("lbPlay").textContent="▶"}},
+ async rio(){if(this.fly){this.alto();return}this.alto();await this.ver(false);stopTour();card.style.display="none";const L=lbLinea(this.D),K1=36.6,dur=matchMedia("(prefers-reduced-motion:reduce)").matches?0:48000;
+  if(!dur){map.jumpTo({center:lbEn(L,K1),zoom:12.5});return}
+  const el=document.createElement("div");el.className="avz";const m=new maplibregl.Marker({element:el}).setLngLat(lbEn(L,0)).addTo(map),rb=(a,b)=>{const r=Math.PI/180;return Math.atan2((b[0]-a[0])*Math.cos(a[1]*r),b[1]-a[1])/r};
+  let br=rb(lbEn(L,0),lbEn(L,2.5));const F=this.fly={m,raf:0};$("lbRio").textContent="■ Detener";
+  acerca(true);map.flyTo({center:lbEn(L,0),zoom:13,pitch:CEN?0:62,bearing:CEN?0:br,duration:3000,essential:true});
+  map.once("moveend",()=>{if(this.fly!==F)return;const t0=performance.now();let prev=t0;const paso=now=>{if(this.fly!==F)return;const u=Math.min(1,(now-t0)/dur),k=K1*u,c=lbEn(L,k),d=((rb(c,lbEn(L,Math.min(K1+2,k+2)))-br+540)%360)-180;br+=d*Math.min(1,(now-prev)/1800);prev=now;
+    m.setLngLat(c);map.jumpTo({center:c,bearing:CEN?0:br});$("lbKm").innerHTML=`Km <b>${nf(k)}</b> · cota <b>${fmt(interp(this.D.perfil,k))} m</b>`;const q=$("lbPt");if(q){q.setAttribute("cx",this.xP(k));q.setAttribute("cy",this.yP(interp(this.D.perfil,k)));q.setAttribute("opacity",1)}
+    if(u<1)F.raf=requestAnimationFrame(paso);else this.alto()};F.raf=requestAnimationFrame(paso)})},
+ // ---------- gráficos ----------
+ xE:n=>30+n/LBMAX*272,yE:v=>112-v/32*100,xP:k=>34+k/40*268,yP:h=>98-(h-600)/2300*88,
+ gEspejo(){const F=this.D.espejo.features.map(f=>f.properties),X=this.xE,Y=this.yE,r=F.filter(p=>p.sensor.includes("Sentinel-1"));
+  return `<svg viewBox="0 0 310 134" role="img" aria-label="Superficie de agua del tranque: de 12,0 hectáreas el 8 de noviembre a 28,4 el 15 de diciembre y 26,8 el 21 de diciembre">${[0,10,20,30].map(v=>`<line x1="30" x2="302" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.12)"/><text x="25" y="${Y(v)+3.5}" text-anchor="end">${v}</text>`).join("")}
+  <line x1="${X(dayN("2026-11-25"))}" x2="${X(dayN("2026-11-25"))}" y1="8" y2="112" stroke="#ff4d5e" stroke-dasharray="3 3"/><text x="${X(dayN("2026-11-25"))+4}" y="108">primer rebalse</text><line x1="${X(dayN("2026-11-17"))}" x2="${X(dayN("2026-11-17"))}" y1="8" y2="112" stroke="#ffd54a" stroke-dasharray="3 3"/><text x="${X(dayN("2026-11-17"))-4}" y="14" text-anchor="end">envío de ácido</text>
+  <polyline fill="none" stroke="#22d3ee" stroke-width="2" points="${r.map(p=>X(dayN(p.fecha))+","+Y(p.ha)).join(" ")}"/>
+  ${F.map(p=>{const x=X(dayN(p.fecha)),o=!p.sensor.includes("Sentinel-1");return `<line x1="${x}" x2="${x}" y1="${Y(p.ha_min)}" y2="${Y(p.ha_max)}" stroke="rgba(255,255,255,.45)"/>${o?`<rect x="${x-4}" y="${Y(p.ha)-4}" width="8" height="8" fill="#ffb066" stroke="#0f1c26"/>`:`<circle cx="${x}" cy="${Y(p.ha)}" r="4" fill="#22d3ee" stroke="#0f1c26"/>`}`}).join("")}
+  <text class="v" x="${X(dayN("2026-12-15"))}" y="${Y(32.2)}" text-anchor="middle">28,4</text>
+  <line id="lbCur" y1="8" y2="112" stroke="#fff" stroke-width="1.5"/>${["2026-10-28","2026-11-15","2026-12-01","2026-12-15"].map((d,i)=>`<text x="${X(dayN(d))}" y="128" text-anchor="${i?"middle":"start"}">${fD(d)}</text>`).join("")}</svg>
+  <div class="leg mini"><span><i style="background:#22d3ee"></i>Radar Sentinel-1</span><span><i style="background:#ffb066;border-radius:1px"></i>Óptico Sentinel-2</span><span>Barra: rango según el umbral</span></div>`},
+ gMn(){const M=this.D.muestras.features.map(f=>f.properties).filter(p=>!p.tipo.includes("Efluente")),nom=s=>s.replace("Río San Francisco, camino La Disputada","San Francisco, La Disputada").replace("PTAP San Enrique (río Mapocho)","Mapocho, San Enrique").replace("Río Mapocho en ","Mapocho, ").replace("Estero San Francisco en ","San Francisco, ");
+  M.sort((a,b)=>a.fecha<b.fecha?-1:1);const h=30,X=v=>v/80*250;
+  return `<svg viewBox="0 0 310 ${M.length*h+4}" role="img" aria-label="Manganeso en cada muestra, en veces la norma de riego">${M.map((p,i)=>`<text x="0" y="${i*h+11}">${fD(p.fecha)} · ${esc(nom(p.punto))}</text><rect x="0" y="${i*h+15}" width="${X(p.veces_mn)}" height="9" rx="2" fill="#c77be0"/><line x1="${X(1)}" x2="${X(1)}" y1="${i*h+13}" y2="${i*h+26}" stroke="#ffd54a" stroke-width="2"/><text class="v" x="${X(p.veces_mn)+5}" y="${i*h+23.5}">${fmt(p.veces_mn)} veces</text>`).join("")}</svg>`},
+ gMar(){const N=[[22,"Mina","","#ff4d5e"],[112,"Los Almendros","15,13","#c77be0","3 dic"],[202,"Río Maipo","0,12","#22d3ee","20 dic"],[288,"Humedal","sin dato","#5fd38a",""]];
+  return `<svg viewBox="0 0 310 84" role="img" aria-label="De la mina al mar: 15,13 miligramos por litro de manganeso en Los Almendros el 3 de diciembre, 0,12 en el Maipo el 20 de diciembre y sin dato publicado en el humedal"><line x1="22" x2="202" y1="40" y2="40" stroke="#ff7a5c" stroke-width="3"/><line x1="202" x2="288" y1="40" y2="40" stroke="#fff3b0" stroke-width="3" stroke-dasharray="5 5"/>${N.map(([x,t,v,c,f])=>`<circle cx="${x}" cy="40" r="7" fill="${c}" stroke="#fff" stroke-width="1.5"/><text class="v" x="${x}" y="24" text-anchor="middle">${v}</text><text x="${x}" y="62" text-anchor="middle">${t}</text><text x="${x}" y="76" text-anchor="middle">${f||""}</text>`).join("")}</svg>`},
+ gAves(){let h="";for(let i=0;i<200;i++){const x=6+(i%25)*12.2+(hash(i,3)-.5)*13,y=9+Math.floor(i/25)*10.5+(hash(i,7)-.5)*12,a=(hash(i,11)-.5)*50;h+=`<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(0)})" d="M-4.5,-1.5Q-2,-3.5 0,0Q2,-3.5 4.5,-1.5"/>`}
+  return `<svg viewBox="0 0 310 92" role="img" aria-label="200 siluetas de ave: cada una representa 100 gaviotas, 20.000 en total"><g fill="none" stroke="#eef6fb" stroke-width="1.4" stroke-linecap="round">${h}</g></svg>`},
+ gCota(){const Y=c=>86-(c-2542.7)/1.5*76,F=[[2544,"Vertedero (rebalse)","#ff4d5e","31 dic"],[2543.5,"Límite preventivo","#ff9f43","22 dic"],[2543,"Agua el 14 dic","#22d3ee","medido"]];
+  return `<svg viewBox="0 0 310 92" role="img" aria-label="Cotas del tranque: agua a 2.543,0 metros, límite preventivo a 2.543,5 y vertedero a 2.544,0"><rect x="0" y="${Y(2543)}" width="306" height="${88-Y(2543)}" fill="rgba(34,211,238,.22)"/>${F.map(([c,t,k,d])=>`<line x1="0" x2="306" y1="${Y(c)}" y2="${Y(c)}" stroke="${k}" stroke-width="2"/><text class="v" x="4" y="${Y(c)-5}">${t}</text><text x="306" y="${Y(c)-5}" text-anchor="end">${nf(c,1)} m · ${d}</text>`).join("")}</svg>`},
+ gPerfil(){const D=this.D,X=this.xP,Y=this.yP,Q=D.perfil.filter(p=>p[0]<=40),N=[[0,"Mina","start"],[21.89,"Yerba Loca","middle"],[32.72,"Los Almendros","middle"]];
+  return `<svg viewBox="0 0 310 118" role="img" aria-label="Perfil del cauce: baja de 2.798 metros en la mina a 965 metros en Los Almendros">${[1000,2000].map(v=>`<line x1="34" x2="302" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.12)"/><text x="29" y="${Y(v)+3.5}" text-anchor="end">${fmt(v)}</text>`).join("")}
+  <path d="M${X(0)},98 L${Q.map(p=>X(p[0])+","+Y(p[1])).join(" L")} L${X(40)},98 Z" fill="rgba(239,59,44,.18)"/><polyline fill="none" stroke="#ff7a5c" stroke-width="2" points="${Q.map(p=>X(p[0])+","+Y(p[1])).join(" ")}"/>
+  ${N.map(([k,t,a])=>`<circle cx="${X(k)}" cy="${Y(interp(D.perfil,k))}" r="3.5" fill="#fff"/><text class="v" x="${X(k)+(k?0:8)}" y="${Y(interp(D.perfil,k))-(k?8:-2)}" text-anchor="${a}">${t}</text>`).join("")}
+  <circle id="lbPt" r="5" fill="#22d3ee" stroke="#fff" stroke-width="2" opacity="0"/>${[0,10,20,30,40].map(k=>`<text x="${k===40?306:X(k)}" y="113" text-anchor="${k===40?"end":"middle"}">${k}${k===40?" km":""}</text>`).join("")}</svg>`},
+ async panel(){const b=$("caso");if(b.firstElementChild)return;b.textContent="Cargando el caso…";try{this.D=await loadLB()}catch(e){b.textContent="No se pudo cargar data/los_bronces.json. Revisa tu conexión y vuelve a abrir la pestaña.";return}
+  if(b.firstElementChild)return;const D=this.D;
+  b.innerHTML=`<h2>Los Bronces y el río Mapocho</h2><span class="est">Emergencia en curso · datos al 22-12-2026</span>
+  <p>Entre el 25 de noviembre y el 19 de diciembre de 2026, la mina Los Bronces (Anglo American Sur) descargó varias veces solución ácida y solución neutralizada con metales al estero San Francisco, afluente del Mapocho (SMA, 2026).</p>
+  <div class="kp"><div><b>32,7 km</b><span>de cauce, de la mina a Los Almendros</span></div><div><b>76 veces</b><span>la norma de riego en manganeso (3 dic)</span></div><div><b>12 a 28</b><span>hectáreas de agua en el tranque (8 nov a 15 dic)</span></div></div>
+  <div class="row"><button class="btn" id="lbVer" aria-pressed="false">Ver en el mapa</button><button class="btn" id="lbRio">▶ Recorrer el río</button></div><p id="lbKm" class="st"></p>
+  <div class="row"><button class="btn ghost" data-m="Mina Los Bronces · Tranque Pérez Caldera">⛰ Maqueta: mina</button><button class="btn ghost" data-m="Río Mapocho en Los Almendros">⛰ Maqueta: río</button></div>
+  <h3>Capas</h3><div class="chips" id="lbCapas">${Object.entries(this.capas).map(([k,v])=>`<button class="chip" data-k="${k}" aria-pressed="${!!this.vis[k]}"><i class="dot" style="background:${v[1]}"></i>${v[0]}</button>`).join("")}</div>
+  <p class="mini">Los colores de la ruta separan los tramos, de rojo oscuro en la mina a crema en Santiago; no miden contaminación. Toca un elemento del mapa para ver su detalle y su fuente.</p>
+  <h3>Línea de tiempo</h3><div class="fch"><button class="btn" id="lbPlay" aria-label="Reproducir la línea de tiempo">▶</button><output id="lbF"></output></div><input id="lbR" type="range" min="0" max="${LBMAX}" step="1" aria-label="Fecha del mapa"><p id="lbH"></p>
+  <ol>${[...D.eventos.features].map(f=>f.properties).map(p=>`<li><button data-n="${p.n}" data-f="${p.fecha}"><b>${fD(p.fecha)}</b><span>${esc(p.n)}. ${esc(p.titulo)}</span></button></li>`).join("")}</ol>
+  <h3>Agua en el tranque Pérez Caldera (ha)</h3>${this.gEspejo()}<p class="mini">La superficie pasó de 13,6 a 16,6 ha entre el 15 y el 21 de noviembre. Según BioBioChile (2026b), la empresa empezó a enviar solución ácida al tranque el 17. La coincidencia no prueba cuánto aportó ese envío, porque también hay deshielo, y la superficie no es volumen.</p>
+  <div class="ad"><img src="assets/tranque-2026-11-08.jpg" loading="lazy" alt="Tranque Pérez Caldera el 8 de noviembre de 2026"><img class="d" src="assets/tranque-2026-12-03.jpg" loading="lazy" alt="Tranque Pérez Caldera el 3 de diciembre de 2026, con más agua"><i></i><span style="left:8px">8 nov · 12 ha</span><span style="right:8px">3 dic · 23 ha</span><input type="range" min="0" max="100" value="50" aria-label="Comparar antes y después"></div>
+  <p class="mini">Desliza para comparar. Contiene datos Copernicus Sentinel-2 modificados (2026).</p>
+  <h3>Estado del tranque</h3><p>El agua estaba a <b>1 metro del vertedero</b> el 14 de diciembre y subía unos <b>5 cm por día</b>, según datos de la empresa recogidos en el acta de Sernageomin del 18 de diciembre.</p>${this.gCota()}
+  <ul class="pts"><li>La empresa proyectó llegar al límite preventivo el <b>22 de diciembre</b> y a la cota de rebalse el <b>31</b>, si nada cambiaba.</li><li>Sernageomin advirtió que la entrada continua de soluciones ácidas sube la presión del agua en el muro y compromete su estabilidad ante un sismo.</li><li>También ordenó que el tranque deje de recibir soluciones a más tardar el 22 de diciembre.</li><li>Anglo American discrepa: cita estudios de la consultora Arcadis que no identifican pérdida de estabilidad.</li><li>El ministro de Minería dijo que el tranque está cerca del 97 % de su capacidad.</li></ul>
+  <p class="mini"><b>Sernageomin no establece que un colapso sea inminente.</b> El tranque dejó de recibir relaves en la década de 1990 y guarda unos 48 millones de toneladas, según la compañía (Cossio López, 2026; El Desconcierto, 2026; El Mostrador, 2026).</p>
+  <h3>Manganeso en el río, según la norma de riego</h3>${this.gMn()}<p class="mini">Línea amarilla: norma NCh 1333 para riego (0,2 mg/L). Son laboratorios y puntos distintos, así que no se comparan de forma directa.</p>
+  <h3>Aguas abajo: el Maipo y su humedal</h3><p>El Mapocho desemboca en el Maipo, y el Maipo llega al mar en un humedal costero protegido.</p>${this.gMar()}<p class="mini">Manganeso en mg/L. El valor del Maipo está bajo la norma de riego (0,2); el medio que lo publicó no indica el punto exacto (BioBioChile, 2026d). Son fechas y puntos distintos.</p>
+  <div class="kp"><div><b>20.000</b><span>gaviotas de Franklin en la desembocadura</span></div><div><b>+15.000</b><span>km de viaje desde Norteamérica</span></div><div><b>+190</b><span>especies de aves usan el humedal</span></div></div>
+  ${this.gAves()}<p class="mini">Cada ave dibujada representa 100 gaviotas. Su llegada ocurre cada verano: en 2009 se contaron 21.000 (ROC, s. f.).</p>
+  <div class="row"><button class="btn" id="lbHum">Ver el humedal</button><button class="btn" id="lbAve">Ver la migración</button></div>
+  <p><b>No hay daño confirmado en el humedal.</b> Fundación Cosmos, que lo administra, prepara mediciones de contaminantes con otras instituciones y pide no adelantar conclusiones (Austerra Society, 2026).</p>
+  <h3>Perfil del cauce (m s.n.m.)</h3>${this.gPerfil()}<p class="mini">A 1 o 2 m/s (velocidad supuesta), el agua tardaría entre 4,5 y 9 horas en llegar a Los Almendros.</p>
+  <details><summary>Precauciones y agua potable</summary><ul><li>No toques el agua del Mapocho ni del estero San Francisco (Seremi de Salud).</li><li>No riegues con agua del río ni de sus canales mientras siga el cierre de 19 bocatomas.</li><li>Las autoridades y Aguas Andinas informan que el agua de la llave es potable.</li><li>Sigue los avisos de la Seremi de Salud y de Senapred.</li></ul></details>
+  <details><summary>Marco legal</summary><p>La SMA formuló tres cargos el 17 de diciembre (Rol D-310-2026): uno grave, por incumplir la RCA 3159/2007; uno gravísimo, por reportar la contingencia incompleta y fuera de plazo; y uno leve, por no transmitir en línea datos del tranque. La empresa puede presentar descargos: los cargos no son una condena.</p><p>La SMA fiscaliza y sanciona, el SEA administra el SEIA y el Ministerio del Medio Ambiente dicta políticas y normas.</p></details>
+  <details><summary>Límites de este mapa</summary><ul><li>El satélite no mide pH ni metales. Eso requiere muestras de laboratorio.</li><li>Con píxeles de 10 m no se detectó un cambio de color del río atribuible al derrame.</li><li>El origen está estimado donde la quebrada cruza la cota 2.800 m; no hay una coordenada oficial publicada.</li><li>El estero Yerba Loca tiene drenaje ácido natural: aguas abajo de su junta (km 21,9) no todo el metal se puede atribuir a la mina.</li><li>El volumen total vertido no está confirmado.</li><li>Parte de las muestras proviene de expedientes citados por la prensa.</li></ul></details>
+  <details><summary>Fuentes</summary><ul><li>Austerra Society [@austerra_society]. (2026, diciembre). <i>Miles de gaviotas de Franklin llegan a la desembocadura del río Maipo</i> [Publicación]. Instagram.</li><li>Superintendencia del Medio Ambiente. (2026, 17 de diciembre). <a href="https://snifa.sma.gob.cl/General/Descargar/2060100101657" target="_blank" rel="noopener"><i>Formulación de cargos, Rol D-310-2026</i></a>.</li><li>BioBioChile. (2026a, 8 de diciembre). <a href="https://www.biobiochile.cl/especial/bbcl-investiga/noticias/articulos/2026/12/08/manganeso-12-veces-sobre-lo-tratable-y-acido-al-rio-como-los-bronces-termino-contaminando-el-mapocho.shtml" target="_blank" rel="noopener"><i>Manganeso 12 veces sobre lo tratable y ácido al río</i></a>.</li><li>BioBioChile. (2026b, 19 de diciembre). <a href="https://www.biobiochile.cl/especial/bbcl-investiga/noticias/articulos/2026/12/19/arsenico-y-tranque-a-un-metro-de-rebalsar-esto-revelan-los-archivos-de-la-crisis-de-anglo-american.shtml" target="_blank" rel="noopener"><i>Arsénico y tranque a un metro de rebalsar</i></a>.</li><li>BioBioChile. (2026c, 17 de diciembre). <a href="https://www.biobiochile.cl/especial/bbcl-investiga/noticias/articulos/2026/12/17/los-bronces-arriesga-clausura-sma-formula-cargo-gravisimo-a-anglo-american-tras-derrame-minero.shtml" target="_blank" rel="noopener"><i>Los Bronces arriesga clausura</i></a>.</li><li>BioBioChile. (2026d, 21 de diciembre). <a href="https://www.biobiochile.cl/noticias/nacional/region-de-valparaiso/2026/12/21/preocupacion-en-valparaiso-por-vertimientos-en-los-bronces-alertan-posible-dano-a-ecosistemas-marinos.shtml" target="_blank" rel="noopener"><i>Preocupación en Valparaíso por vertimientos en Los Bronces</i></a>.</li><li>Decreto 1 de 2020 [Ministerio del Medio Ambiente]. (2020, 9 de julio). <a href="https://www.bcn.cl/leychile/navegar?idNorma=1147361" target="_blank" rel="noopener"><i>Declara santuario de la naturaleza Humedal Río Maipo</i></a>.</li><li>Red de Observadores de Aves y Vida Silvestre de Chile [ROC]. (s. f.). <a href="https://www.redobservadores.cl/maipo/" target="_blank" rel="noopener"><i>Desembocadura del río Maipo</i></a>.</li><li>Cossio López, H. (2026, 22 de diciembre). <a href="https://www.elmostrador.cl/juego-limpio/2026/12/22/peligro-de-colapso-tranque-de-relave-de-anglo-american-llega-a-su-capacidad-maxima/" target="_blank" rel="noopener"><i>Peligro de colapso: tranque de relave de Anglo American llega a su capacidad máxima</i></a>. El Mostrador.</li><li>El Desconcierto. (2026). <a href="https://eldesconcierto.cl/reportajes/antes-del-ultimo-derrame-los-bronces-sernageomin-registro-otra-descarga-afluente-del-mapocho-y-alerto-riesgo-rebalse-del-tranque-n5465073" target="_blank" rel="noopener"><i>Antes del último derrame en Los Bronces, Sernageomin registró otra descarga</i></a>.</li><li>El Mostrador. (2026, 21 de diciembre). <a href="https://www.elmostrador.cl/noticias/pais/2026/12/21/crisis-del-mapocho-mas-reconoce-que-emergencia-no-esta-contenida-y-advierte-posibles-cortes-de-agua/" target="_blank" rel="noopener"><i>Crisis del Mapocho: Mas reconoce que emergencia no está contenida</i></a>.</li><li>Copernicus. (2026). <i>Sentinel-1 y Sentinel-2</i>; (2021). <i>DEM GLO-30</i>. Agencia Espacial Europea.</li><li>DGA, Sernageomin, SBAP y SISS: glaciares, estaciones, instalaciones y áreas protegidas.</li><li>OpenStreetMap contributors. (2026). <i>OpenStreetMap</i> (ODbL).</li></ul></details>
+  <a class="btn" style="text-decoration:none;text-align:center" href="${LBX}" target="_blank" rel="noopener">Abrir la versión ArcGIS Experience ↗</a>
+  <p class="mini">Elaborado por Ian Arias Carrasco, Ingeniero en Geomensura y Cartografía. Trabajo independiente con datos públicos; no es un documento oficial.</p>`;
+  $("lbVer").onclick=()=>this.on?this.oculta():this.ver();$("lbRio").onclick=()=>this.rio();
+  b.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{this.alto();const i=P.findIndex(p=>p.n===x.dataset.m);sel=i;render();HZ3.want="bro";openDio(P[i])});
+  const solo=async(k,o)=>{this.alto();this.vis[k]=1;$("lbCapas").querySelector(`[data-k=${k}]`).setAttribute("aria-pressed",true);await this.ver(false);card.style.display="none";acerca(o.zoom>8.5);if(o.zoom>8.5)map.once("moveend",asienta);map.flyTo({...o,duration:3500,essential:true})},mv=()=>innerWidth<=700;
+  $("lbHum").onclick=()=>solo("mar",{center:mv()?[-71.625,-33.63]:[-71.64,-33.62],zoom:12.6,pitch:CEN?0:45,bearing:0});
+  $("lbAve").onclick=()=>{if(PROJ!=="globe")$("bGlobo").click();solo("aves",{center:[-88,8],zoom:mv()?.9:1.9,pitch:0,bearing:0})};
+  $("lbCapas").onclick=async e=>{const c=e.target.closest(".chip");if(!c)return;const k=c.dataset.k;this.vis[k]=this.vis[k]?0:1;c.setAttribute("aria-pressed",!!this.vis[k]);if(!this.on)await this.ver();else this.pinta()};
+  $("lbR").oninput=e=>{if(this.play){clearInterval(this.play);this.play=null;$("lbPlay").textContent="▶"}this.fecha(+e.target.value);if(!this.on)this.ver(false)};
+  $("lbPlay").onclick=()=>{if(this.play){this.alto();return}this.alto();this.ver(!this.on);let n=this.day>=LBMAX?0:this.day;this.fecha(n);$("lbPlay").textContent="❚❚";this.play=setInterval(()=>{this.fecha(++n);if(n>=LBMAX)this.alto()},220)};
+  b.querySelectorAll("ol button").forEach(x=>x.onclick=async()=>{this.alto();const f=D.eventos.features.find(f=>f.properties.n==x.dataset.n);await this.ver(false);this.fecha(Math.max(this.day,dayN(x.dataset.f)));
+   acerca(true);map.once("moveend",asienta);map.flyTo({center:f.geometry.coordinates,zoom:13.2,pitch:CEN?0:50,bearing:0,duration:2400,essential:true});new maplibregl.Popup({maxWidth:"290px"}).setLngLat(f.geometry.coordinates).setHTML(this.pop.eventos(f.properties)).addTo(map)});
+  const ad=b.querySelector(".ad");ad.querySelector("input").oninput=e=>ad.style.setProperty("--x",e.target.value+"%");
+  this.fecha(this.day)}};
+map.on("dragstart",()=>BRO.fly&&BRO.alto());
+
+// escenario en la maqueta: ruta, agua del tranque por fecha, descargas y muestras sobre el DEM
+async function hzBro(box){const self=this,p=this.p;box.innerHTML="<h3>🧪 Los Bronces y el Mapocho</h3><p>Cargando el caso…</p>";let D;try{D=await loadLB()}catch(e){box.innerHTML="<h3>🧪 Los Bronces y el Mapocho</h3><p>No se pudieron cargar los datos del caso.</p>";return}
+ if(self.mode!=="bro"||self.p!==p)return;const L=lbLinea(D),A=DIO.an,T=THREE,en=(x,y)=>toBlock(x,y),S=2048,PR=blockProj(S),F=D.espejo.features;
+ const ks=L.filter(q=>en(q[0],q[1])).map(q=>q[2]),k0=Math.min(...ks),k1=Math.max(...ks),hayT=!!en(-70.3414,-33.2153);if(self.bi==null)self.bi=espejoEn(D,"2026-12-22");
+ const red=()=>{self.clear();const cv=document.createElement("canvas");cv.width=cv.height=S;const g=cv.getContext("2d");
+  if(hayT)drawPolys(g,PR,[F[self.bi]],()=>({fill:"rgba(34,211,238,.8)",line:"#fff",lw:3}));
+  g.lineCap=g.lineJoin="round";for(const w of[15,9])D.ruta.features.forEach((f,i)=>{g.beginPath();f.geometry.coordinates.forEach(([x,y],j)=>{const[u,v]=PR(x,y);j?g.lineTo(u,v):g.moveTo(u,v)});g.strokeStyle=w===15?"rgba(255,255,255,.9)":LBC[i];g.lineWidth=w;g.stroke()});
+  self.ov=overlayCanvas(cv);
+  const gr=self.pg=new T.Group(),usa=[],add=(list,col)=>{const o=pins(list.filter(q=>{const near=usa.some(u=>Math.hypot((u.lon-q.lon)*.84,u.lat-q.lat)<DIO.blockKm/111*.05);usa.push(q);if(near)q.t="";return true}),col,true);R.group.remove(o);gr.add(o)};
+  add(D.eventos.features.map(f=>({lon:f.geometry.coordinates[0],lat:f.geometry.coordinates[1],t:"Descarga "+fD(f.properties.fecha)})),0xff2d46);
+  add(D.muestras.features.filter(f=>!f.properties.tipo.includes("Efluente")).map(f=>({lon:f.geometry.coordinates[0],lat:f.geometry.coordinates[1],r:.5+f.properties.mn_mgl/20,t:`Mn ${nf(f.properties.mn_mgl)} mg/L · ${fD(f.properties.fecha)}`})),0xa62fd0);
+  add(D.plantas.features.map(f=>({lon:f.geometry.coordinates[0],lat:f.geometry.coordinates[1],t:f.properties.nombre.replace("PTAP","Planta")})),0x2f8cff);
+  // partículas que bajan por el cauce (animación ilustrativa)
+  const n=36,im=new T.InstancedMesh(new T.SphereGeometry(.42,10,8),new T.MeshBasicMaterial({color:0x7cf2ff}),n),m=new T.Matrix4();im.frustumCulled=false;gr.add(im);R.group.add(gr);
+  const quieto=matchMedia("(prefers-reduced-motion:reduce)").matches,mueve=now=>{for(let i=0;i<n;i++){const k=k0+(k1-k0)*((i/n+(quieto?0:now/42000))%1),[x,y]=lbEn(L,k),b=en(x,y);if(b)m.makeTranslation(b.x,A.yOf(A.hg[b.k])+.5,b.z);else m.makeScale(0,0,0);im.setMatrixAt(i,m)}im.instanceMatrix.needsUpdate=true};
+  mueve(0);R.onFrame=quieto?null:mueve;
+  const e=F[self.bi].properties;if(hayT&&$("broT"))$("broT").innerHTML=`${fD(e.fecha)}: <b>${nf(e.ha)} ha</b> de agua · ${sens(e.sensor)}`};
+ box.innerHTML=`<h3>🧪 Los Bronces y el Mapocho</h3><div class="leg"><span><i style="background:#ff2d46"></i>Descarga</span><span><i style="background:#a62fd0"></i>Muestra de agua (mayor = más manganeso)</span><span><i style="background:#2f8cff"></i>Planta de agua potable</span><span><i style="background:#7cf2ff"></i>Sentido del flujo</span></div>
+ ${hayT?`<label>Agua en el tranque Pérez Caldera<input id="broR" type="range" min="0" max="${F.length-1}" step="1" value="${self.bi}"></label><p class="st" id="broT"></p>`:""}
+ <p class="st">Este bloque muestra el cauce entre los km ${nf(k0)} y ${nf(k1)}: baja de ${fmt(interp(D.perfil,k0))} a ${fmt(interp(D.perfil,k1))} m.</p>
+ <small>Datos al 22-12-2026. Las partículas solo indican el sentido del flujo: no simulan caudal, velocidad ni concentración. Los colores de la ruta separan tramos. La ortoimagen de fondo puede ser anterior a la emergencia. Fuentes: SMA, BioBioChile, Copernicus Sentinel y OpenStreetMap.</small>`;
+ if(hayT)$("broR").oninput=e=>{self.bi=+e.target.value;red()};red()}
+
+// =====================================================================
 // INTERFAZ: pestañas, pantalla de apertura y tarjetas instantáneas al pasar el mouse
 // =====================================================================
-{const tabs=["hitos","mapa","amen"],seg=document.querySelector(".seg");
- const show=k=>{tabs.forEach((t,i)=>{const on=t===k;$("tb-"+t).setAttribute("aria-selected",on);$("tb-"+t).tabIndex=on?0:-1;$("t-"+t).hidden=!on;if(on)seg.style.setProperty("--i",i)})};
- tabs.forEach((t,i)=>{$("tb-"+t).onclick=()=>show(t);$("tb-"+t).onkeydown=e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(d){const n=tabs[(i+d+3)%3];show(n);$("tb-"+n).focus()}}});
- show("hitos")}
+{const tabs=["hitos","mapa","amen","casos"],seg=document.querySelector(".seg");
+ const show=k=>{tabs.forEach((t,i)=>{const on=t===k;$("tb-"+t).setAttribute("aria-selected",on);$("tb-"+t).tabIndex=on?0:-1;$("t-"+t).hidden=!on;if(on)seg.style.setProperty("--i",i)});if(k==="casos")return BRO.panel()};
+ tabs.forEach((t,i)=>{$("tb-"+t).onclick=()=>show(t);$("tb-"+t).onkeydown=e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(d){const n=tabs[(i+d+tabs.length)%tabs.length];show(n);$("tb-"+n).focus()}}});
+ show("hitos");
+ if(location.hash==="#caso-los-bronces")map.once("load",()=>show("casos").then(()=>setTimeout(()=>BRO.D&&BRO.ver(),700)))}
 // pantalla de apertura: se retira al cargar el mapa (mínimo 1,8 s) o al tocar
 {const sp=$("splash"),t0=performance.now();let done=false;const out=()=>{if(done)return;done=true;sp.classList.add("out");setTimeout(()=>sp.remove(),900)};
  sp.addEventListener("click",out);addEventListener("keydown",e=>{if(e.key==="Escape"||e.key==="Enter")out()},{once:true});

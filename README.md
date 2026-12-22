@@ -2,7 +2,7 @@
 
 ![GeoIAN](https://img.shields.io/badge/GeoIAN-An%C3%A1lisis%20Geoespacial-22d3ee) ![Datos](https://img.shields.io/badge/datos-USGS%20%C2%B7%20NOAA%20%C2%B7%20NASA-ff8a1f)
 
-Mapa web 3D de Chile con 47 hitos: la cumbre más alta de cada región, paisajes naturales y sitios patrimoniales. Cada hito tiene ficha, archivo de imágenes, maqueta 3D tipo diorama y un **módulo de gestión del riesgo de desastres**.
+Mapa web 3D de Chile con 52 hitos: la cumbre más alta de cada región, paisajes naturales y sitios patrimoniales. Cada hito tiene ficha, archivo de imágenes, maqueta 3D tipo diorama y un **módulo de gestión del riesgo de desastres**.
 
 **Demo:** https://ayam-arias.github.io/chile-3d/ · enlace directo a un hito: `#barrio-historico-de-valparaiso`
 
@@ -28,6 +28,16 @@ Mapa web 3D de Chile con 47 hitos: la cumbre más alta de cada región, paisajes
   - **Incendios**: recurrencia oficial de incendios forestales y focos FIRMS de los últimos 7 días en el bloque.
 - Captura PNG de la maqueta, tecla Esc y enlace directo por `#hito`.
 
+## Casos: Los Bronces y el río Mapocho
+Pestaña **Casos**, con enlace directo `#caso-los-bronces`. Situación al 22-12-2026.
+- **Mapa:** ruta del agua por tramos (104 km), seis descargas, siete muestras, agua del tranque Pérez Caldera en 13 fechas, plantas de agua potable, faena, estaciones DGA, áreas protegidas y glaciares. Cada elemento muestra su fuente.
+- **Línea de tiempo** del 28-10 al 22-12-2026 y recorrido de la cámara río abajo.
+- **Gráficos:** superficie y cotas del tranque, manganeso frente a la norma de riego, perfil del cauce y comparador Sentinel-2.
+- **Aguas abajo:** humedal del Maipo y migración de la gaviota de Franklin. La línea hasta el mar y la ruta migratoria son esquemáticas.
+- **Maqueta 3D:** escenario "Los Bronces" en los hitos de la mina y de Los Almendros.
+
+`data/los_bronces.json` se genera con `scripts/caso_los_bronces.py` a partir de las capas GeoJSON del estudio. No se actualiza con el cron. Es un trabajo independiente con datos públicos; no es un documento oficial.
+
 ## Metodología (resumen)
 | Amenaza | Fuente | Método |
 |---|---|---|
@@ -36,6 +46,7 @@ Mapa web 3D de Chile con 47 hitos: la cumbre más alta de cada región, paisajes
 | Remociones | NASA COOLR / Global Landslide Catalog, radio 50 km, desde 2007 | Frecuencia de reportes. El catálogo subregistra zonas remotas (Kirschbaum et al., 2010). |
 | Incendios | NASA FIRMS VIIRS 375 m (S-NPP, NOAA-20, NOAA-21), 7 días | Focos de calor a menos de 25 km; actualización horaria por GitHub Actions. |
 | SENAPRED | Visor Chile Preparado (servicios ArcGIS públicos, 2024) | Consulta espacial en vivo (punto en polígono y distancia) para cada hito. |
+| Caso Los Bronces | Copernicus Sentinel-1 y Sentinel-2, DEM GLO-30, OpenStreetMap, SMA, DGA, Sernageomin, SBAP | Agua del tranque: radar VV con umbral de Otsu y NDWI > 0,15. Cauce: OpenStreetMap y flujo D8. |
 | Escenarios 3D | DEM SRTM (AWS Terrain Tiles) | Clases de pendiente; D8 con inicio ≥ 20° (VanDine, 1985, en Imaizumi et al., 2017); aludes entre 30° y 45° con llegada bajo 15° (Schweizer et al., 2021); tsunami por inundación 4-conexa desde el mar. |
 
 La probabilidad se calcula con un proceso de Poisson: **P = 1 − e^(−λt)**. Este supuesto fue validado para la subducción chilena por Poulos et al. (2019). Niveles: muy alta ≥ 63 %, alta 30–63 %, media 10–30 %, baja < 10 %.
@@ -59,6 +70,9 @@ MapLibre GL JS 5.24.1 · Three.js r128 · Python 3.12 (biblioteca estándar) · 
 - Max F. Findel. (2021). *Chile map GeoJSON* [Conjunto de datos, CC0, basado en OpenStreetMap]. https://github.com/maxfindel/chile-map-geojson
 - Aki, K. (1965). Maximum likelihood estimate of b in the formula log N = a − bM and its confidence limits. *Bulletin of the Earthquake Research Institute*, 43, 237–239.
 - Gardner, J. K., & Knopoff, L. (1974). Is the sequence of earthquakes in Southern California, with aftershocks removed, Poissonian? *Bulletin of the Seismological Society of America*, 64(5), 1363–1367.
+- BioBioChile. (2026, 19 de diciembre). *Arsénico y tranque a un metro de rebalsar: esto revelan los archivos de la crisis de Anglo American*. https://www.biobiochile.cl/especial/bbcl-investiga/noticias/articulos/2026/12/19/arsenico-y-tranque-a-un-metro-de-rebalsar-esto-revelan-los-archivos-de-la-crisis-de-anglo-american.shtml
+- Cossio López, H. (2026, 22 de diciembre). *Peligro de colapso: tranque de relave de Anglo American llega a su capacidad máxima*. El Mostrador. https://www.elmostrador.cl/juego-limpio/2026/12/22/peligro-de-colapso-tranque-de-relave-de-anglo-american-llega-a-su-capacidad-maxima/
+- Superintendencia del Medio Ambiente. (2026, 17 de diciembre). *Formulación de cargos, Rol D-310-2026*. https://snifa.sma.gob.cl/General/Descargar/2060100101657
 - Imaizumi, F., Hayakawa, Y. S., Hotta, N., Tsunetaka, H., Ohsaka, O., & Tsuchiya, S. (2017). Relationship between the accumulation of sediment storage and debris-flow characteristics in a debris-flow initiation zone, Ohya landslide body, Japan. *Natural Hazards and Earth System Sciences*, 17, 1923–1938.
 - Kirschbaum, D. B., Adler, R., Hong, Y., Hill, S., & Lerner-Lam, A. (2010). A global landslide catalog for hazard applications: Method, results, and limitations. *Natural Hazards*, 52, 561–575. https://doi.org/10.1007/s11069-009-9401-4
 - NOAA National Centers for Environmental Information. (s. f.). *NCEI/WDS Global Historical Tsunami Database*. https://doi.org/10.7289/V5PN93H7
