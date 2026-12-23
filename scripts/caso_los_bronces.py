@@ -11,7 +11,8 @@ from pathlib import Path
 from shapely import affinity
 from shapely.geometry import LineString, Point, mapping, shape
 
-CORTE = "2026-12-22"
+CORTE = "2026-12-23"
+SF_VTO, RM_LA = (-70.33665, -33.18258), (-70.39812, -33.37389)  # puntos de monitoreo SMA
 SALIDA = Path(__file__).resolve().parent.parent / "data" / "los_bronces.json"
 MINA = (-70.36, -33.24, -70.25, -33.13)  # O, S, E, N: entorno de la faena
 
@@ -47,6 +48,18 @@ def muestras_extra(ruta):
             "fecha": "2026-12-04", "punto": punto, "mn_mgl": mn, "veces_mn": round(mn / 0.2, 1), "tipo": "Cauce o captación",
             "fuente": "Gobierno de Santiago, vía Duplos (19-12-2026)", "ubicacion": "Aproximada"}})
     return salida
+
+
+def muestras_sma():
+    """Manganeso total del expediente SMA MP-016-2026, con las coordenadas oficiales de cada punto (UTM 19S llevadas a grados)."""
+    sma = "Expediente SMA MP-016-2026"
+    filas = (("2026-12-03", "Río San Francisco, SF-VTO", SF_VTO, 178.0, None, sma),
+             ("2026-12-03", "Río Mapocho en Los Almendros (total)", RM_LA, 46.98, None, sma),
+             ("2026-12-19", "Río Mapocho en Los Almendros", RM_LA, 94.10, 180.0, sma + ", vía Diario Financiero (2026)"),
+             ("2026-12-20", "Río Mapocho en Los Almendros", RM_LA, 95.25, 166.0, sma + ", vía Diario Financiero (2026)"))
+    return [{"type": "Feature", "geometry": {"type": "Point", "coordinates": list(xy)}, "properties": {
+        "fecha": f, "punto": p, "mn_mgl": mn, **({"cu_mgl": cu, "veces_cu": round(cu / 0.2, 1)} if cu else {}), "veces_mn": round(mn / 0.2, 1),
+        "tipo": "Cauce o captación", "fuente": fu, "ubicacion": "Oficial: punto de monitoreo SMA"}} for f, p, xy, mn, cu, fu in filas]
 
 
 def oceano():
@@ -86,7 +99,10 @@ def main():
         "perfil": [[float(f["properties"]["km"]), float(f["properties"]["cota_m"])]
                    for f in json.loads((c / "hitos_km.geojson").read_text(encoding="utf-8"))["features"]],
     }
-    d["muestras"]["features"] += muestras_extra(d["ruta"])
+    d["muestras"]["features"] += muestras_extra(d["ruta"]) + muestras_sma()
+    for f in d["eventos"]["features"]:
+        if f["properties"]["n"] == 6:
+            f["properties"]["detalle"] += " La empresa informó que detuvo la descarga el 20-dic a las 23:51; la SMA constató que seguía el 21-dic y presentó una denuncia. La empresa lo niega."
     d["oceano"] = oceano()
     for f in d["oceano"]["features"]:
         f["geometry"]["coordinates"] = redondea(f["geometry"]["coordinates"])
