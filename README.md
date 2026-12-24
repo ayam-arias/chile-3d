@@ -86,6 +86,5 @@ MapLibre GL JS 5.24.1 · Three.js r128 · Python 3.12 (biblioteca estándar) · 
 - Utsu, T. (1965). A method for determining the value of b in a formula log n = a − bM showing the magnitude-frequency relation for earthquakes. *Geophysical Bulletin of Hokkaido University*, 13, 99–103.
 
 ---
-Paleta inspirada en fach.mil.cl; sitio personal sin vínculo oficial con la FACH.
 
 Desarrollado por **GeoIAN** · Ian Arias Carrasco · [GitHub](https://github.com/ayam-arias) · [LinkedIn](https://www.linkedin.com/in/ian-arias-carrasco/) · [Portafolio](https://ayam-arias.github.io)
