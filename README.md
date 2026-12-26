@@ -1,6 +1,6 @@
 # Chile 3D · Atlas, maquetas y amenazas
 
-![GeoIAN](https://img.shields.io/badge/GeoIAN-An%C3%A1lisis%20Geoespacial-22d3ee) ![Datos](https://img.shields.io/badge/datos-USGS%20%C2%B7%20NOAA%20%C2%B7%20NASA-ff8a1f)
+![GeoIAN](https://img.shields.io/badge/GeoIAN-An%C3%A1lisis%20Geoespacial-21A9D8) ![Datos](https://img.shields.io/badge/datos-USGS%20%C2%B7%20NOAA%20%C2%B7%20NASA-E8772A)
 
 Mapa web 3D de Chile con 52 hitos: la cumbre más alta de cada región, paisajes naturales y sitios patrimoniales. Cada hito tiene ficha, archivo de imágenes, maqueta 3D tipo diorama y un **módulo de gestión del riesgo de desastres**.
 
@@ -85,6 +85,16 @@ MapLibre GL JS 5.24.1 · Three.js r128 · Python 3.12 (biblioteca estándar) · 
 - U.S. Geological Survey. (s. f.). *ANSS Comprehensive Earthquake Catalog (ComCat)*. https://earthquake.usgs.gov/fdsnws/event/1/
 - Utsu, T. (1965). A method for determining the value of b in a formula log n = a − bM showing the magnitude-frequency relation for earthquakes. *Geophysical Bulletin of Hokkaido University*, 13, 99–103.
 
+## Uso de IA
+
+Parte del código y de los textos se desarrolló con asistencia de Claude (Anthropic). El autor es responsable del contenido.
+
+## Cómo citar
+
+Arias-Carrasco, I. (2026). *Chile 3D: atlas, maquetas y amenazas* [Software]. GitHub. https://github.com/ayam-arias/chile-3d
+
+GitHub también entrega la cita en APA y BibTeX con el botón "Cite this repository".
+
 ---
 
-Desarrollado por **GeoIAN** · Ian Arias Carrasco · [GitHub](https://github.com/ayam-arias) · [LinkedIn](https://www.linkedin.com/in/ian-arias-carrasco/) · [Portafolio](https://ayam-arias.github.io)
+Desarrollado por **GeoIAN** · Ian Arias Carrasco · [GitHub](https://github.com/ayam-arias) · [LinkedIn](https://www.linkedin.com/in/ian-arias/) · [Portafolio](https://ayam-arias.github.io)

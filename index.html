@@ -8,21 +8,21 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=f7155049">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=f7155049">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=f7155049">
-<meta name="theme-color" content="#0b1720">
+<meta name="theme-color" content="#0F1726">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css" rel="stylesheet">
 <style>
 /* VOICE: atlas de museo; técnico pero cálido
    IDEA: carta topográfica IGM + vitrina de maquetas talladas + archivo fotográfico
    PICTURE: Chile 3D sobre DEM real; al elegir un hito, su maqueta con ortoimagen y corte geológico
-   COLOUR/TYPE: tinta #13242e, papel #fbfbf2, contorno #a8551b, cian GeoIAN #19b5c9, magenta #d6127e; Overpass
+   COLOUR/TYPE: tinta #13242e, papel #fbfbf2, contorno #a8551b, cian GeoIAN #21A9D8, magenta #d6127e; Overpass
    LAYOUT: mapa a sangre con panel-leyenda y ficha; la maqueta ocupa toda la pantalla con barras-píldora */
-:root{--bg:#fbfbf2;--ink:#13242e;--mut:#5b6a72;--line:#d9d6c7;--cum:#a8551b;--nat:#2e8b57;--ant:#d6127e;--acc:#19b5c9;--pill:rgba(255,255,255,.84)}
-@media (prefers-color-scheme:dark){:root{--bg:#0d1c24;--ink:#e8efe9;--mut:#9fb0b8;--line:#24404d}}
+:root{--bg:#fbfbf2;--ink:#13242e;--mut:#5b6a72;--line:#d9d6c7;--cum:#a8551b;--nat:#2e8b57;--ant:#d6127e;--acc:#21A9D8;--pill:rgba(255,255,255,.84)}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1726;--ink:#e8efe9;--mut:#9fb0b8;--line:#24404d}}
 :root[data-theme=light]{--bg:#fbfbf2;--ink:#13242e;--mut:#5b6a72;--line:#d9d6c7}
-:root[data-theme=dark]{--bg:#0d1c24;--ink:#e8efe9;--mut:#9fb0b8;--line:#24404d}
+:root[data-theme=dark]{--bg:#0F1726;--ink:#e8efe9;--mut:#9fb0b8;--line:#24404d}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;font:15px/1.5 Overpass,system-ui,sans-serif;color:var(--ink);background:#0d1c24}
+html,body{margin:0;height:100%;overflow:hidden;font:15px/1.5 Overpass,system-ui,sans-serif;color:var(--ink);background:#0F1726}
 button{font-family:inherit}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .btn{font:600 13px Overpass,sans-serif;padding:8px 12px;min-height:40px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
@@ -57,7 +57,7 @@ footer{padding:8px 16px;font-size:11px;color:var(--mut);border-top:1px solid var
 #card p{margin:8px 0}
 #card .src{font-size:12px;color:var(--mut)}
 #card .x{position:sticky;top:0;float:right;background:var(--bg);border:0;font-size:22px;color:var(--ink);cursor:pointer;width:44px;height:44px;border-radius:0 10px 0 10px;z-index:1}
-#card .hero{margin:0;background:#0d1c24;aspect-ratio:16/10;overflow:hidden;cursor:zoom-in}
+#card .hero{margin:0;background:#0F1726;aspect-ratio:16/10;overflow:hidden;cursor:zoom-in}
 #card .hero img{width:100%;height:100%;object-fit:cover;display:block}
 #card .hero figcaption{font-size:11px;color:var(--mut);padding:4px 16px 0;background:var(--bg)}
 #card .go3d{width:100%;margin-top:10px;background:var(--acc);border-color:var(--acc);color:#fff;font-size:15px;min-height:46px}
@@ -156,8 +156,8 @@ details.met li{margin:3px 0}
 /* =====================================================================
    VIDRIO · sistema visual tipo iOS (paneles translúcidos, cápsulas y control segmentado)
    ===================================================================== */
-:root,:root[data-theme=light],:root[data-theme=dark]{--bg:#0f1c26;--ink:#f3f7fb;--mut:rgba(226,235,243,.66);--line:rgba(255,255,255,.12);--acc:#22d3ee;
- --glass:rgba(18,28,38,.50);--glass-hi:rgba(255,255,255,.10);--glass-bd:rgba(255,255,255,.18);--blur:blur(26px) saturate(185%);
+:root,:root[data-theme=light],:root[data-theme=dark]{--bg:#0F1726;--ink:#f3f7fb;--mut:rgba(226,235,243,.66);--line:rgba(255,255,255,.12);--acc:#21A9D8;
+ --glass:rgba(22,33,58,.50);--glass-hi:rgba(255,255,255,.10);--glass-bd:rgba(255,255,255,.18);--blur:blur(26px) saturate(185%);
  --ios:-apple-system,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Overpass,system-ui,sans-serif}
 html,body{font-family:var(--ios);-webkit-font-smoothing:antialiased}
 .glass,#panel,#card,.maplibregl-popup-content{background:var(--glass)!important;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glass-bd)!important;
@@ -183,14 +183,14 @@ html,body{font-family:var(--ios);-webkit-font-smoothing:antialiased}
 .btn,.gbtn{min-height:38px;padding:7px 14px}
 .btn:hover,.gbtn:hover,.chip:hover{background:rgba(255,255,255,.18)!important;transform:translateY(-1px)}
 .btn:active,.gbtn:active,.chip:active,#dio .bar button:active{transform:scale(.96)}
-.btn[aria-pressed=true],.chip[aria-pressed=true],.vrow .btn.ghost[aria-pressed=true],#dio .bar button[aria-pressed=true]{background:linear-gradient(180deg,rgba(34,211,238,.42),rgba(47,107,255,.32))!important;border-color:rgba(124,242,255,.55)!important;color:#fff!important}
+.btn[aria-pressed=true],.chip[aria-pressed=true],.vrow .btn.ghost[aria-pressed=true],#dio .bar button[aria-pressed=true]{background:linear-gradient(180deg,rgba(33,169,216,.42),rgba(27,111,158,.32))!important;border-color:rgba(124,242,255,.55)!important;color:#fff!important}
 .chip[aria-pressed=false]{opacity:.6}
 #tour{background:linear-gradient(180deg,rgba(255,159,67,.55),rgba(255,106,31,.42))!important;border-color:rgba(255,211,138,.6)!important}
 /* campos */
 input[type=search]{border-radius:14px!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.14)!important;color:var(--ink);padding:10px 14px 10px 36px!important;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9d6e2' stroke-width='2.2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:12px 50%!important;background-size:16px!important}
 input[type=search]::placeholder{color:var(--mut)}
-input[type=range]{accent-color:#22d3ee;height:22px}
+input[type=range]{accent-color:#21A9D8;height:22px}
 /* lista */
 #list{padding:0 8px 10px}
 #list li{border:0!important;border-radius:14px;margin:2px 0;transition:background .15s,transform .15s}
@@ -209,7 +209,7 @@ details.cred summary{cursor:pointer;list-style:none;font-weight:600}details.cred
 details.cred footer{border:0;padding:6px 0 2px;max-height:160px;overflow:auto}
 /* ficha */
 #card{border-radius:26px}#card .x{background:transparent;color:var(--ink)}#card .hero figcaption{background:transparent}
-#card .go3d{background:linear-gradient(180deg,#22d3ee,#2f6bff)!important;border:0!important;color:#fff!important}
+#card .go3d{background:linear-gradient(180deg,#21A9D8,#1B6F9E)!important;border:0!important;color:#fff!important}
 .rk{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)!important;border-radius:16px!important}
 .maplibregl-popup-content{border-radius:16px!important;color:var(--ink)!important;padding:12px 14px!important}
 .maplibregl-popup-tip{display:none}.maplibregl-popup-close-button{color:var(--ink);font-size:18px;right:6px;top:4px}
@@ -219,7 +219,7 @@ details.cred footer{border:0;padding:6px 0 2px;max-height:160px;overflow:auto}
 #hov{position:fixed;z-index:8;width:300px;border-radius:22px;padding:14px 16px;pointer-events:none;opacity:0;transform:translateY(6px) scale(.98);transition:opacity .14s,transform .14s;font-size:13px}
 #hov.on{opacity:1;transform:none}
 #hov h4{margin:0;font:700 18px/1.15 var(--ios);display:flex;align-items:center;gap:8px}
-#hov .rn{font:800 11px var(--ios);padding:3px 8px;border-radius:999px;background:linear-gradient(180deg,rgba(34,211,238,.5),rgba(47,107,255,.4));color:#fff}
+#hov .rn{font:800 11px var(--ios);padding:3px 8px;border-radius:999px;background:linear-gradient(180deg,rgba(33,169,216,.5),rgba(27,111,158,.4));color:#fff}
 #hov .cap{color:var(--mut);margin:2px 0 10px}
 #hov .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 #hov .kp div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:7px 8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
@@ -251,7 +251,7 @@ details.cred footer{border:0;padding:6px 0 2px;max-height:160px;overflow:auto}
 .caso ol .fut{opacity:.38}
 .caso details summary{cursor:pointer;font-weight:600;padding:4px 0}.caso details p,.caso details ul{margin:4px 0;color:var(--mut)}.caso details ul{padding-left:18px}.caso details a{color:#7fe3f2}
 .caso .pts{margin:0;padding-left:18px;display:grid;gap:4px}
-.ad{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/5;background:#0d1c24;touch-action:pan-y}
+.ad{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/5;background:#0F1726;touch-action:pan-y}
 .ad img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ad .d{clip-path:inset(0 0 0 var(--x,50%))}
 .ad i{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;background:#fff}
 .ad span{position:absolute;top:8px;background:rgba(10,20,28,.82);color:#fff;font:600 12px var(--ios);padding:3px 8px;border-radius:8px}
@@ -259,7 +259,7 @@ details.cred footer{border:0;padding:6px 0 2px;max-height:160px;overflow:auto}
 .ad:focus-within{outline:2px solid var(--acc);outline-offset:2px}
 .lbl-lb{font:700 11px/1.2 var(--ios);color:#fff;background:rgba(10,20,28,.8);padding:3px 7px;border-radius:7px;white-space:nowrap;pointer-events:none}
 .lbl-lb small{font-weight:500;opacity:.85}
-.avz{width:20px;height:20px;border-radius:50%;background:#22d3ee;border:3px solid #fff;box-shadow:0 0 0 6px rgba(34,211,238,.3)}
+.avz{width:20px;height:20px;border-radius:50%;background:#21A9D8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(33,169,216,.3)}
 .row[hidden]{display:none}#mlogo,.caso .ir{display:none}
 .caso .ir{position:sticky;top:0;z-index:2;gap:4px;margin:0 -4px;padding:4px;border-radius:14px;background:rgba(15,28,38,.96)}
 .caso .ir button{flex:1;min-height:42px;border:0;border-radius:11px;background:rgba(255,255,255,.1);color:var(--ink);font:600 13px var(--ios);padding:0;cursor:pointer}
@@ -310,7 +310,7 @@ details.cred footer{border:0;padding:6px 0 2px;max-height:160px;overflow:auto}
  #dio[data-m=dato] #hz:not([hidden]){display:block}
 }
 /* pantalla de apertura */
-#splash{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:radial-gradient(1200px 700px at 50% 40%,rgba(34,211,238,.18),transparent 60%),rgba(6,12,18,.72);
+#splash{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:radial-gradient(1200px 700px at 50% 40%,rgba(33,169,216,.18),transparent 60%),rgba(6,12,18,.72);
  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);transition:opacity .8s,visibility .8s;cursor:pointer}
 #splash.out{opacity:0;visibility:hidden}
 #splash .sp-in{text-align:center;padding:34px 46px 26px;border-radius:34px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);
@@ -319,7 +319,7 @@ details.cred footer{border:0;padding:6px 0 2px;max-height:160px;overflow:auto}
 #splash h2{margin:6px 0 0;font:700 28px var(--ios);letter-spacing:.02em;color:#fff}
 #splash p{margin:2px 0 14px;font:600 14px var(--ios);color:#ff9f43;letter-spacing:.12em;text-transform:uppercase}
 #splash .sp-bar{display:block;width:180px;height:4px;margin:0 auto 10px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden}
-#splash .sp-bar i{display:block;height:100%;width:40%;border-radius:4px;background:linear-gradient(90deg,#22d3ee,#2f6bff);animation:load 1.2s ease-in-out infinite}
+#splash .sp-bar i{display:block;height:100%;width:40%;border-radius:4px;background:linear-gradient(90deg,#21A9D8,#1B6F9E);animation:load 1.2s ease-in-out infinite}
 #splash small{color:rgba(255,255,255,.55);font-size:12px}
 @keyframes spin{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:none}}
 @keyframes float{50%{transform:translateY(-6px)}}
@@ -372,7 +372,7 @@ details.cred footer{border:0;padding:6px 0 2px;max-height:160px;overflow:auto}
     <button class="btn ghost" id="bCen" aria-pressed="false" title="Vista vertical desde arriba, con el norte hacia arriba">⬇ Cenital</button>
    </div>
    <div class="row vrow">
-    <button class="chip" id="bReg" aria-pressed="true"><i class="dot" style="background:#22d3ee"></i>Regiones</button>
+    <button class="chip" id="bReg" aria-pressed="true"><i class="dot" style="background:#21A9D8"></i>Regiones</button>
     <button class="btn ghost" id="bMus" aria-pressed="false" title="Música según la zona que estás viendo">♪ Música</button>
     <button class="btn ghost" id="bRotL" title="Girar 45° a la izquierda" aria-label="Girar a la izquierda">⟲</button>
     <button class="btn ghost" id="bRotR" title="Girar 45° a la derecha" aria-label="Girar a la derecha">⟳</button>
@@ -400,7 +400,7 @@ details.cred footer{border:0;padding:6px 0 2px;max-height:160px;overflow:auto}
   </section>
   <section class="tab" id="t-casos" role="tabpanel" aria-labelledby="tb-casos" hidden><div class="caso" id="caso" aria-live="off"></div></section>
   <details class="cred"><summary>ⓘ Fuentes y créditos</summary><footer>DEM: AWS Terrain Tiles (SRTM 30 m). Imagen: Esri World Imagery. Textos e imágenes: Wikipedia y Wikimedia Commons. Amenazas: USGS ComCat, NOAA NCEI, NASA COOLR y FIRMS, SENAPRED (Visor Chile Preparado). <b>Modelo informativo: no reemplaza las cartas oficiales del SHOA, SERNAGEOMIN ni SENAPRED.</b><br>
-   <b>GeoIAN</b> · <a href="https://github.com/ayam-arias" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/in/ian-arias-carrasco/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://ayam-arias.github.io" target="_blank" rel="noopener">Portafolio</a></footer></details>
+   <b>GeoIAN</b> · <a href="https://github.com/ayam-arias" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/in/ian-arias/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://ayam-arias.github.io" target="_blank" rel="noopener">Portafolio</a></footer></details>
  </aside>
  <div id="hov" class="glass" aria-hidden="true"></div>
  <div id="splash" role="dialog" aria-label="Chil3D">
@@ -555,7 +555,7 @@ $("bRotR").onclick=()=>{if(CEN)setCen(false);map.easeTo({bearing:map.getBearing(
 let REG=null,regLabels=[],regHover=null;
 map.on("load",async()=>{try{REG=await (await fetch("data/regiones.geojson")).json()}catch(e){return}
  map.addSource("reg",{type:"geojson",data:REG,generateId:true});
- map.addLayer({id:"reg-fill",type:"fill",source:"reg",paint:{"fill-color":"#22d3ee","fill-opacity":["case",["boolean",["feature-state","hover"],false],.18,.02]}},"lbl");
+ map.addLayer({id:"reg-fill",type:"fill",source:"reg",paint:{"fill-color":"#21A9D8","fill-opacity":["case",["boolean",["feature-state","hover"],false],.18,.02]}},"lbl");
  // límites propios solo en la vista general: desde zoom 5 los dibuja la capa de referencia de Esri (más precisa) y se evita la doble división
  map.addLayer({id:"reg-line",type:"line",source:"reg",maxzoom:5,paint:{"line-color":"#e9f7fb","line-width":1,"line-opacity":["interpolate",["linear"],["zoom"],4.4,.85,5,0]}});
  regLabels=REG.features.map(f=>{const el=document.createElement("div");el.className="rlab";el.innerHTML=`${esc(f.properties.n)}<small>${["","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","RM","XIV","XV","XVI"][f.properties.cod]||""}</small>`;
