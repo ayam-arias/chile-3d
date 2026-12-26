@@ -16,6 +16,7 @@ Mapa web 3D de Chile con 52 hitos: la cumbre más alta de cada región, paisajes
 - Ficha por hito con resumen e imagen de Wikipedia y archivo de Wikimedia Commons (filtro de imágenes anteriores a 1980).
 - Maqueta 3D: DEM con ortoimagen, corte geológico, bosque 3D, ríos por acumulación de flujo D8, luz según la hora y sonido ambiente.
 - **Capas de amenaza en el mapa:** sismos (USGS, filtro de magnitud, color por profundidad), run-ups de tsunami (NOAA NCEI), remociones en masa (NASA COOLR), focos de calor activos (NASA FIRMS), volcanes y puntos de encuentro por tsunami (SENAPRED), con ventana emergente por evento.
+- **Relaves y concesiones mineras:** 828 depósitos de relaves (Sernageomin, 2026), con los 333 que están a menos de 2 km de un río o lago, y 104.396 concesiones: por comuna de lejos y una por una de cerca (Sernageomin, 21-04-2026). Los datos y el método están en [geo-los-bronces](https://github.com/ayam-arias/geo-los-bronces). Una concesión no es una mina ni indica contaminación.
 - **SENAPRED en cada ficha:** consulta en vivo al Visor Chile Preparado: si el hito está en área de evacuación por tsunami, punto de encuentro más cercano, peligro volcánico, volcanes activos cercanos y recurrencia de incendios.
 - **Probabilidad de recurrencia por hito:** sismos M ≥ 6, 7 y 8, tsunamis con run-up ≥ 1 m y ≥ 5 m, y remociones en masa. Incluye tasa anual, periodo de retorno, probabilidad en 10 y 50 años, nivel semafórico y gráfico de Gutenberg-Richter.
 - **Escenarios 3D en la maqueta:**
